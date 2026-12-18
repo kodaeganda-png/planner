@@ -577,9 +577,10 @@ function boot(PB){PB.onAuth(r=>{
   if(r==='none'){$('gF').hidden=true;$('gOut').hidden=false;$('gMsg').textContent='이 계정은 이 플래너를 쓸 수 없어요. 선생님께 확인해 주세요.';return}
   if(started)return;started=true;$('gate').hidden=true;$('appRoot').hidden=false;startPlanner(PB)})}
 $('gF').onsubmit=async e=>{e.preventDefault();$('gB').disabled=true;$('gN').textContent='로그인하는 중…';
-  try{await self.PB.signIn($('gE').value,$('gP').value);$('gN').textContent=''}catch(x){const c=x?.code||'';$('gN').textContent=/invalid|wrong|not-found|user/.test(c)?'아이디나 비밀번호가 맞지 않아요.':/too-many/.test(c)?'여러 번 틀려서 잠시 막혔어요. 조금 뒤 다시 해 주세요.':/network/.test(c)?'인터넷 연결을 확인해 주세요.':'로그인하지 못했어요. ('+c+')'}
+  try{await self.PB.signIn($('gE').value,$('gP').value);$('gN').textContent='';try{localStorage.setItem('planner2027email',$('gE').value.trim())}catch{}}catch(x){const c=x?.code||'';$('gN').textContent=/invalid|wrong|not-found|user/.test(c)?'아이디나 비밀번호가 맞지 않아요.':/too-many/.test(c)?'여러 번 틀려서 잠시 막혔어요. 조금 뒤 다시 해 주세요.':/network/.test(c)?'인터넷 연결을 확인해 주세요.':'로그인하지 못했어요. ('+c+')'}
   $('gB').disabled=false};
 $('gOut').onclick=()=>self.PB.signOut();
+try{const e=localStorage.getItem('planner2027email');if(e)$('gE').value=e}catch{}
 if(self.PB)boot(self.PB);else addEventListener('pb-ready',()=>boot(self.PB),{once:true});
 setTimeout(()=>{if(!self.PB)$('gMsg').textContent='앱을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.'},15000);
 </script>
