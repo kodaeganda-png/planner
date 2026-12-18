@@ -125,6 +125,7 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weig
     <p class="mute" id="rpN" role="status" style="margin-top:6px"></p><textarea id="rpT" rows="4" readonly hidden aria-label="결산 내용" style="margin-top:8px;font-size:13px"></textarea></section>
   <section><details><summary>앱 설정</summary>
     <h3 style="margin:14px 0 6px;font-size:16px">알림</h3><button id="pushB" class="go">🔔 이 폰에서 알림 받기</button><p class="mute" id="pushN" role="status" style="margin-top:6px"></p>
+    <div id="ocrBox"><h3 style="margin:18px 0 6px;font-size:16px">단어 사진 인식 주소</h3><div style="display:flex;gap:8px"><input id="ocrI" class="fld" type="url" autocomplete="off" placeholder="https://script.google.com/…/exec" aria-label="단어 사진 인식 주소" style="flex:1"><button id="ocrS">저장</button></div><p class="mute" id="ocrN" role="status" style="margin-top:4px">알림 스크립트를 웹 앱으로 배포한 주소예요. 넣으면 학생 단어장에 사진 등록이 켜져요.</p></div>
     <div id="upBox"><h3 style="margin:18px 0 6px;font-size:16px">드라이브 업로드 링크</h3><div style="display:flex;gap:8px"><input id="upI" class="fld" type="url" autocomplete="off" placeholder="https://script.google.com/…/exec?k=…" aria-label="드라이브 업로드 링크" style="flex:1"><button id="upS">저장</button></div><p class="mute" id="upN" role="status" style="margin-top:4px">여기 넣으면 학생 폰 아카이브에 사진 올리기 버튼이 바로 생겨요.</p></div>
     <h3 style="margin:18px 0 6px;font-size:16px">계정</h3><p class="mute" id="acct"></p><button id="outB" style="margin-top:8px">로그아웃</button></details></section>
   <section id="bkS"><details><summary id="bkH">기록 백업하기</summary><p class="mute" id="bkP"></p><button id="bk" style="margin:10px 0">백업 코드 복사</button><div id="rsBox"><textarea id="bkT" rows="3" aria-label="백업 코드" placeholder="예전 플래너의 백업 코드를 여기에 붙여넣으면 기록을 옮겨 와요"></textarea><button id="rs2" style="margin-top:8px">이 코드로 되돌리기</button></div><p class="mute" id="bkN" role="status" style="margin-top:6px"></p></details></section>
@@ -155,6 +156,10 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weig
     <section id="wd" hidden><h2>영어 단어장</h2>
       <div id="wAdd"><p class="mute">오늘 외운 단어를 적어 두면 점검일(월·수·금)에 테스트를 볼 수 있어요.</p>
         <div class="wrow" id="wRow" style="margin-top:8px"><input id="wW" class="fld" placeholder="영단어" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="영단어"><input id="wM" class="fld" placeholder="뜻" autocomplete="off" aria-label="뜻"><button id="wA" class="go" style="width:auto">추가</button></div>
+        <div id="bulk" style="margin-top:10px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="pickimg" id="ocrL" style="justify-content:center"><input type="file" id="ocrF" accept="image/*" hidden>📷 사진으로 등록</label><button id="pasteB">📋 한꺼번에 붙여넣기</button></div>
+          <div id="pasteBox" hidden style="margin-top:8px"><textarea id="pasteT" rows="5" placeholder="한 줄에 하나씩: apple 사과&#10;banana - 바나나"></textarea><button id="pasteGo" class="go" style="margin-top:6px">확인 화면으로</button></div>
+          <div id="rev" hidden style="margin-top:10px"><p style="font-weight:700" id="revH"></p><p class="mute">틀린 글자는 눌러서 고치고, 필요 없는 줄은 ✕로 빼세요.</p><div id="revL" style="display:grid;gap:6px;margin-top:6px"></div><div style="display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px"><button id="revOk" class="go">모두 등록</button><button id="revX">취소</button></div></div>
+          <p class="mute" id="bulkN" role="status" style="margin-top:6px"></p></div>
         <p class="mute" id="wN" role="status" style="margin-top:6px"></p><div id="wList"></div><div id="wMini" style="margin-top:12px"></div></div>
       <div id="wTest" style="margin-top:14px"></div>
       <details id="wNote" style="margin-top:10px" open><summary id="wNoteH">📕 오답 노트</summary><div id="wNoteL"></div></details>
@@ -398,7 +403,7 @@ function wUI(){if(!RO)for(const[d,x]of Object.entries(data.tests||{}))if(d<today
   else if(T){if(!T.items[T.i].t)Object.assign(T.items[T.i],{t:'w'});h=qHTML('t',T.items[T.i],T.i,T.items.length,'단어 테스트')+'<p class="mute" style="margin-top:8px">한 번 넘기면 돌아갈 수 없어요.</p>'}
   else if(isCheck(t)){const s=testSet(t),[a,b]=range(t),re=s.filter(w=>w.re).length;h=RO?`<p class="mute">오늘은 점검일이에요. 테스트할 단어 ${s.length}개${re?` (오답 노트 ${re}개 포함)`:''}.</p>`:s.length?`<h3 style="margin:0">오늘은 점검일이에요</h3><p class="mute">${md(a)}~${md(b)} 단어${re?`와 오답 노트 단어 ${re}개`:''}, 모두 ${s.length}개로 테스트해요. 시작하면 중간에 멈추거나 다시 볼 수 없어요.</p><button id="tS" class="go" style="margin-top:8px">단어 테스트 시작 (${s.length}개)</button>`:`<p class="mute">오늘은 점검일이지만 ${md(a)}~${md(b)}에 적은 단어가 없어요.</p>`}
   else{let n=t;while(!isCheck(n))n=plus(n,1);h=`<p class="mute">다음 단어 테스트는 ${md(n)} ${W[wd(n)]}요일이에요.</p>`}
-  $('wTest').innerHTML=h;if($('tA'))$('tA').focus();miniUI();noteUI();
+  $('wTest').innerHTML=h;if($('tA'))$('tA').focus();miniUI();noteUI();bulkUI();
   const past=Object.keys(data.tests||{}).filter(d=>data.tests[d].end&&d!==t).sort().reverse();$('wPast').hidden=!past.length;$('wPastL').innerHTML=past.map(d=>resHTML(d,data.tests[d])).join('')}
 const wAdd=()=>{const w=$('wW').value.trim(),m=$('wM').value.trim();if(!w||!m){$('wN').textContent='영단어와 뜻을 모두 적어 주세요.';return}words().push({w,m,d:today()});keep();$('wW').value='';$('wM').value='';wUI();$('wW').focus()};
 $('wA').onclick=wAdd;$('wM').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)wAdd()};$('wW').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('wM').focus()};
@@ -411,6 +416,28 @@ $('wd').onclick=e=>{const id=e.target.id,b=e.target.closest('button');
 function tNext(k){const T=data.tests?.[today()];if(!T||T.end)return;const it=T.items[T.i];it.a=it.t==='c'?it.o[k]??'':$('tA').value.trim();it.ok=isOk(it,it.a);T.i++;
   if(T.i>=T.items.length){T.end=Date.now();noteUpdate(T,today());const ok=T.items.filter(i=>i.ok).length,n=T.items.length,p=Math.round(ok/n*100);PB.notify('t','단어 테스트 결과',`${ok} / ${n} (${p}%) ${p>=90?'통과':'통과 못 함'}`)}keep();wUI()}
 $('wTest').onkeydown=e=>{if(e.target.id==='tA'&&e.key==='Enter'&&!e.isComposing)tNext()};
+// ───── 단어 한꺼번에 등록: 사진 인식(알림 스크립트 → Gemini) 또는 붙여넣기, 확인 화면에서 고친 뒤 등록
+const ocrOk=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u||'');
+let rev=[];
+function bulkUI(){$('bulk').hidden=RO;$('ocrL').hidden=!ocrOk(TD.ocrUrl);$('ocrBox').hidden=!RO;$('ocrI').value=TD.ocrUrl||''}
+$('ocrS').onclick=()=>{const v=$('ocrI').value.trim();if(v&&!ocrOk(v)){$('ocrN').textContent='주소 모양이 달라요. 배포 후 받은 …/exec 로 끝나는 주소를 넣어 주세요.';return}PB.setTeacher({ocrUrl:v}).then(()=>{TD.ocrUrl=v;$('ocrN').textContent=v?'저장했어요. 학생 단어장에 사진 등록 버튼이 생겼어요.':'주소를 지웠어요.'}).catch(()=>$('ocrN').textContent='저장하지 못했어요.')};
+const parseLines=t=>t.split(/\n+/).map(l=>l.replace(/^\s*(\d+[.)]|[-•·*])\s*/,'').trim()).filter(Boolean).map(l=>{let m=l.match(/^(.+?)\s*(?:\t|\s[-–:=]\s|[:=])\s*(.+)$/)||l.match(/^([A-Za-z][A-Za-z'’.\- ]*?)\s+([^A-Za-z].*)$/);return m?{w:m[1].trim(),m:m[2].trim()}:{w:l,m:''}});
+function revShow(list,src){rev=list.filter(x=>x.w||x.m).slice(0,150);$('rev').hidden=!rev.length;$('pasteBox').hidden=true;$('revH').textContent=`${src} ${rev.length}개 · 확인해 주세요`;
+  $('revL').innerHTML=rev.map((x,i)=>`<div class="wrow" style="grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto" data-r="${i}"><input class="fld" data-k="w" value="${esc(x.w)}" aria-label="영단어" autocapitalize="off" spellcheck="false"><input class="fld" data-k="m" value="${esc(x.m)}" aria-label="뜻"><button data-rx="${i}" aria-label="빼기" style="padding:0 12px">✕</button></div>`).join('');
+  $('bulkN').textContent=rev.length?'':'단어를 찾지 못했어요. 다시 시도해 주세요.';if(rev.length)$('rev').scrollIntoView({block:'start'})}
+$('revL').oninput=e=>{const r=e.target.closest('[data-r]');if(r)rev[+r.dataset.r][e.target.dataset.k]=e.target.value};
+$('revL').onclick=e=>{const i=e.target.dataset.rx;if(i==null)return;rev[+i]=null;e.target.closest('[data-r]').remove();rev=rev;const n=rev.filter(Boolean).length;$('revH').textContent=`${n}개 · 확인해 주세요`};
+$('revX').onclick=()=>{rev=[];$('rev').hidden=true;$('bulkN').textContent=''};
+$('revOk').onclick=()=>{const t=today(),have=new Set(words().filter(w=>w.d===t).map(w=>wk(w.w)));let n=0,skip=0;
+  for(const x of rev){if(!x)continue;const w=x.w.trim(),m=x.m.trim();if(!w||!m){skip++;continue}if(have.has(wk(w))){skip++;continue}have.add(wk(w));words().push({w,m,d:t});n++}
+  keep();rev=[];$('rev').hidden=true;$('pasteT').value='';wUI();$('bulkN').textContent=`${n}개 등록했어요.`+(skip?` (빈칸이거나 오늘 이미 있는 ${skip}개는 뺐어요)`:'')};
+$('pasteB').onclick=()=>{$('pasteBox').hidden=!$('pasteBox').hidden;$('rev').hidden=true;if(!$('pasteBox').hidden)$('pasteT').focus()};
+$('pasteGo').onclick=()=>revShow(parseLines($('pasteT').value),'붙여넣은 단어');
+$('ocrF').onchange=async()=>{const f=$('ocrF').files[0];$('ocrF').value='';if(!f||!ocrOk(TD.ocrUrl))return;$('bulkN').textContent='사진에서 단어를 읽는 중이에요… (10~20초)';$('rev').hidden=true;
+  try{const b=await shrink(f),b64=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.readAsDataURL(b)});
+    const res=await fetch(TD.ocrUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({op:'ocr',token:await PB.idToken(),image:b64})});
+    const j=await res.json();if(!j.ok)throw new Error(j.error||'인식 실패');revShow((j.words||[]).map(x=>({w:String(x.w||''),m:String(x.m||'')})),'사진에서 찾은 단어')}
+  catch(e){console.warn(e);$('bulkN').textContent='사진을 읽지 못했어요. '+(e.message&&e.message.length<80?e.message:'잠시 뒤 다시 해 주세요.')}};
 // ───── 미니 테스트 (연습용, 몇 번이든). 오늘 단어 또는 오답 노트 단어로
 let mini=null;
 function miniUI(){const t=today(),tc=words().filter(w=>w.d===t),pr=data.prac?.[t],rec=pr?`오늘 연습 ${pr.n}번 · 최고 ${pr.best}%`:'';let h='';
@@ -526,7 +553,7 @@ PB.onData((d,at)=>{if(at)lastAt=at;
   if(!d){if(!RO&&Object.keys(data.rec).length)keep();tbarUI();return}
   if(RO){data=d;keep(true);redraw();return}
   const r=d._at||0,l=data._at||0;if(r>l){data=d;keep(true);redraw()}else if(r<l)keep();else $('sync').textContent='✓ 서버에 저장됨'});
-PB.onTeacher(t=>{TD=t||{};upUI();redraw()});
+PB.onTeacher(t=>{TD=t||{};upUI();bulkUI();redraw()});
 PB.onMemos(l=>{const before=memos.length;memos=l;badge();dMemoUI();if(!$('mm').hidden){mmRender();if(l.length>before)scrollMm()}});
 PB.onForeground(n=>toast(`${n.title||'알림'}: ${n.body||''}`));
 // 알림 켜기

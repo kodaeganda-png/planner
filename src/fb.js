@@ -52,6 +52,7 @@ const PB = {
     await signInWithEmailAndPassword(auth, email.trim(), pw);
   },
   signOut: () => signOut(auth),
+  idToken: () => auth.currentUser.getIdToken(),
   // 학생 기록 (학생만 저장)
   onData(cb) {
     return onSnapshot(D, { includeMetadataChanges: false }, s => {
