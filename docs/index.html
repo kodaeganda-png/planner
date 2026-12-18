@@ -141,6 +141,7 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weig
 .wrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:6px}
 .wl{list-style:none;padding:0;margin:4px 0 0}.wl li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px dotted var(--line);font-size:15px}.wl li b{overflow-wrap:anywhere}.wl button{min-height:32px;padding:0 10px;font-size:13px;border-color:var(--line);color:var(--mute)}
 .tq{font-size:26px;font-family:Jua,sans-serif;text-align:center;padding:16px 8px;background:var(--bg);border-radius:16px;margin:8px 0}
+.mini{border:2px dashed var(--btn);border-radius:18px;padding:14px}.mini h3{margin:0;font-size:17px}
 .tres{border:3px solid var(--btn);border-radius:18px;padding:14px;margin-top:8px}.tres .big{font-size:40px;font-family:Jua,sans-serif;line-height:1}.tres.fail{border-color:var(--out)}
 .vw{position:fixed;inset:0;z-index:30;background:#000e;display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:#fff}.vw img{max-width:100%;max-height:100%;margin:auto;display:block;object-fit:contain}.vw .bar2{display:flex;gap:8px;padding:10px;align-items:center;flex-wrap:wrap}.vw button{color:#fff;border-color:#fff;background:none}.vw input{flex:1;min-width:0}
 </style>
@@ -154,7 +155,7 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weig
     <section id="wd" hidden><h2>영어 단어장</h2>
       <div id="wAdd"><p class="mute">오늘 외운 단어를 적어 두면 점검일(월·수·금)에 테스트를 볼 수 있어요.</p>
         <div class="wrow" id="wRow" style="margin-top:8px"><input id="wW" class="fld" placeholder="영단어" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="영단어"><input id="wM" class="fld" placeholder="뜻" autocomplete="off" aria-label="뜻"><button id="wA" class="go" style="width:auto">추가</button></div>
-        <p class="mute" id="wN" role="status" style="margin-top:6px"></p><div id="wList"></div></div>
+        <p class="mute" id="wN" role="status" style="margin-top:6px"></p><div id="wList"></div><div id="wMini" style="margin-top:12px"></div></div>
       <div id="wTest" style="margin-top:14px"></div>
       <details id="wPast" style="margin-top:10px"><summary>지난 테스트 결과</summary><div id="wPastL"></div></details>
     </section>
@@ -377,7 +378,7 @@ function wUI(){if(!RO)for(const[d,x]of Object.entries(data.tests||{}))if(d<today
   else if(T){const it=T.items[T.i];h=`<h3 style="margin:0">단어 테스트 ${T.i+1} / ${T.items.length}</h3><p class="mute">뜻을 보고 영단어를 적으세요. 한 번 넘기면 돌아갈 수 없어요.</p><div class="tq">${esc(it.m)}</div><div class="wrow" style="grid-template-columns:minmax(0,1fr) auto"><input id="tA" class="fld" autocomplete="off" autocapitalize="off" spellcheck="false" autocorrect="off" placeholder="영단어" aria-label="영단어 답"><button id="tN" class="go" style="width:auto">${T.i+1<T.items.length?'다음':'제출'}</button></div>`}
   else if(isCheck(t)){const s=testSet(t),[a,b]=range(t);h=RO?`<p class="mute">오늘은 점검일이에요. 테스트할 단어 ${s.length}개.</p>`:s.length?`<h3 style="margin:0">오늘은 점검일이에요</h3><p class="mute">${md(a)}~${md(b)} 단어${s.some(w=>w.re)?'와 지난번에 틀린 단어':''} ${s.length}개로 테스트해요. 시작하면 중간에 멈추거나 다시 볼 수 없어요.</p><button id="tS" class="go" style="margin-top:8px">단어 테스트 시작 (${s.length}개)</button>`:`<p class="mute">오늘은 점검일이지만 ${md(a)}~${md(b)}에 적은 단어가 없어요.</p>`}
   else{let n=t;while(!isCheck(n))n=plus(n,1);h=`<p class="mute">다음 단어 테스트는 ${md(n)} ${W[wd(n)]}요일이에요.</p>`}
-  $('wTest').innerHTML=h;if($('tA'))$('tA').focus();
+  $('wTest').innerHTML=h;if($('tA'))$('tA').focus();miniUI();
   const past=Object.keys(data.tests||{}).filter(d=>data.tests[d].end&&d!==t).sort().reverse();$('wPast').hidden=!past.length;$('wPastL').innerHTML=past.map(d=>resHTML(d,data.tests[d])).join('')}
 const wAdd=()=>{const w=$('wW').value.trim(),m=$('wM').value.trim();if(!w||!m){$('wN').textContent='영단어와 뜻을 모두 적어 주세요.';return}words().push({w,m,d:today()});keep();$('wW').value='';$('wM').value='';wUI();$('wW').focus()};
 $('wA').onclick=wAdd;$('wM').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)wAdd()};$('wW').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('wM').focus()};
@@ -389,6 +390,24 @@ $('wd').onclick=e=>{const id=e.target.id;
   if(id==='tN')tNext()};
 function tNext(){const T=data.tests?.[today()];if(!T||T.end)return;const it=T.items[T.i];it.a=$('tA').value.trim();it.ok=norm(it.a)===norm(it.w);T.i++;if(T.i>=T.items.length){T.end=Date.now();const ok=T.items.filter(i=>i.ok).length,n=T.items.length,p=Math.round(ok/n*100);PB.notify('t','단어 테스트 결과',`${ok} / ${n} (${p}%) ${p>=90?'통과':'통과 못 함'}`)}keep();wUI()}
 $('wTest').onkeydown=e=>{if(e.target.id==='tA'&&e.key==='Enter'&&!e.isComposing)tNext()};
+// ───── 오늘 단어 미니 테스트 (연습용: 몇 번이든, 결과는 연습 기록에만 남음)
+let mini=null;
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function miniUI(){const t=today(),tc=words().filter(w=>w.d===t),pr=data.prac?.[t],rec=pr?`오늘 연습 ${pr.n}번 · 최고 ${pr.best}%`:'';let h='';
+  if(RO){$('wMini').innerHTML=`<div class="mini"><h3>📝 오늘 단어 미니 테스트</h3><p class="mute" style="margin-top:4px">${pr?rec:'오늘은 아직 연습하지 않았어요.'}</p></div>`;return}
+  if(!tc.length){$('wMini').innerHTML='';mini=null;return}
+  if(!mini)h=`<h3>📝 오늘 단어 미니 테스트</h3><p class="mute" style="margin-top:4px">오늘 적은 단어 ${tc.length}개로 연습해요. 몇 번이든 다시 볼 수 있어요.${rec?'<br>'+rec:''}</p><button id="mS" class="go" style="margin-top:8px">미니 테스트 시작</button>`;
+  else if(mini.i<mini.items.length){const it=mini.items[mini.i];h=`<h3>📝 미니 테스트 ${mini.i+1} / ${mini.items.length}</h3><div class="tq">${esc(it.m)}</div><div class="wrow" style="grid-template-columns:minmax(0,1fr) auto"><input id="mA" class="fld" autocomplete="off" autocapitalize="off" spellcheck="false" autocorrect="off" placeholder="영단어" aria-label="미니 테스트 답"><button id="mN" class="go" style="width:auto">${mini.i+1<mini.items.length?'다음':'채점'}</button></div><button id="mQ" style="margin-top:8px;width:100%">그만하기</button>`}
+  else{const n=mini.items.length,ok=mini.items.filter(i=>i.ok).length,p=Math.round(ok/n*100),wr=mini.items.filter(i=>!i.ok);
+    h=`<h3>📝 미니 테스트 결과</h3><p style="display:flex;align-items:baseline;gap:10px;margin:6px 0"><span style="font:400 32px Jua,sans-serif">${ok} / ${n}</span><b>${p}%</b></p>${wr.length?`<ul class="wl">${wr.map(i=>`<li><b>${esc(i.w)}</b><span>${esc(i.m)}</span><span style="color:var(--out)">${esc(i.a||'(빈칸)')}</span></li>`).join('')}</ul>`:'<p style="font-weight:700">모두 맞혔어요! 🎉</p>'}<p class="mute" style="margin-top:6px">${rec}</p><div style="display:grid;gap:8px;margin-top:8px">${wr.length?'<button id="mW" class="go">틀린 단어만 다시</button>':''}<button id="mR">처음부터 다시</button></div>`}
+  $('wMini').innerHTML=`<div class="mini">${h}</div>`;if($('mA'))$('mA').focus()}
+const miniGo=list=>{mini={items:shuf(list).map(w=>({w:w.w,m:w.m})),i:0,all:list.length===words().filter(w=>w.d===today()).length};miniUI()};
+function miniNext(){if(!mini)return;const it=mini.items[mini.i];it.a=$('mA').value.trim();it.ok=norm(it.a)===norm(it.w);mini.i++;
+  if(mini.i>=mini.items.length&&mini.all){const n=mini.items.length,p=Math.round(mini.items.filter(i=>i.ok).length/n*100),pr=(data.prac??={})[today()]??={n:0,best:0};pr.n++;pr.best=Math.max(pr.best,p);for(const d in data.prac)if(d<plus(today(),-60))delete data.prac[d];keep()}miniUI()}
+$('wMini').onclick=e=>{const id=e.target.id,tc=()=>words().filter(w=>w.d===today());
+  if(id==='mS'||id==='mR')miniGo(tc());else if(id==='mN')miniNext();else if(id==='mQ'){mini=null;miniUI()}
+  else if(id==='mW'){const wr=mini.items.filter(i=>!i.ok);mini={items:shuf(wr),i:0,all:false};mini.items.forEach(i=>{delete i.a;delete i.ok});miniUI()}};
+$('wMini').onkeydown=e=>{if(e.target.id==='mA'&&e.key==='Enter'&&!e.isComposing)miniNext()};
 // 선생님께 보내기: 지난번 보낸 뒤 새로 올린 사진 전부 + 이번 주 현황 카드(그림)를 폰 공유창으로
 async function newPhotos(){let all=[];try{all=await st('readonly',s=>s.getAll())}catch{}return all.filter(p=>p.ts>(data.sentAt||0)).sort((a,b)=>a.ts-b.ts)}
 async function sendUI(){$('sendH').textContent='일요일마다 현황 카드를 만들어 저장한 뒤 주간 현황 폴더에 올려요.'}
