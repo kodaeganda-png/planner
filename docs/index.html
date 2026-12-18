@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#d6ebff">
 <script src="config.js"></script>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=6"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Jua&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f2f8ff,#141a26);--card:light-dark(#fff,#1d2536);--ink:light-dark(#2b3550,#eef3ff);--mute:light-dark(#5f6b8a,#a9b4cf);--hi:light-dark(#a8d8ff,#2f5d8f);--hi2:light-dark(#ffc8d9,#7a3d55);--field:light-dark(#d6ebff,#1f2d46);--line:light-dark(#d3e1f4,#33405a);--out:light-dark(#e8476b,#ff8fa6);--btn:light-dark(#2f6fc9,#8cc4ff);--btnink:light-dark(#fff,#141a26);--pink:light-dark(#ffb3c8,#c06a86);--sh:0 3px 14px light-dark(#2f6fc91f,#0006)}
@@ -435,7 +435,7 @@ $('pasteB').onclick=()=>{$('pasteBox').hidden=!$('pasteBox').hidden;$('rev').hid
 $('pasteGo').onclick=()=>revShow(parseLines($('pasteT').value),'붙여넣은 단어');
 $('ocrF').onchange=async()=>{const f=$('ocrF').files[0];$('ocrF').value='';if(!f||!ocrOk(TD.ocrUrl))return;$('bulkN').textContent='사진에서 단어를 읽는 중이에요… (10~20초)';$('rev').hidden=true;
   try{const b=await shrink(f),b64=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.readAsDataURL(b)});
-    const res=await fetch(TD.ocrUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({op:'ocr',token:await PB.idToken(),image:b64})});
+    const res=await fetch(TD.ocrUrl,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({op:'ocr',token:await (PB.idToken?PB.idToken():PB.user.getIdToken()),image:b64})});
     const j=await res.json();if(!j.ok)throw new Error(j.error||'인식 실패');revShow((j.words||[]).map(x=>({w:String(x.w||''),m:String(x.m||'')})),'사진에서 찾은 단어')}
   catch(e){console.warn(e);$('bulkN').textContent='사진을 읽지 못했어요. '+(e.message&&e.message.length<80?e.message:'잠시 뒤 다시 해 주세요.')}};
 // ───── 미니 테스트 (연습용, 몇 번이든). 오늘 단어 또는 오답 노트 단어로
