@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#d6ebff">
 <script src="config.js"></script>
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=7"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Jua&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f2f8ff,#141a26);--card:light-dark(#fff,#1d2536);--ink:light-dark(#2b3550,#eef3ff);--mute:light-dark(#5f6b8a,#a9b4cf);--hi:light-dark(#a8d8ff,#2f5d8f);--hi2:light-dark(#ffc8d9,#7a3d55);--field:light-dark(#d6ebff,#1f2d46);--line:light-dark(#d3e1f4,#33405a);--out:light-dark(#e8476b,#ff8fa6);--btn:light-dark(#2f6fc9,#8cc4ff);--btnink:light-dark(#fff,#141a26);--pink:light-dark(#ffb3c8,#c06a86);--sh:0 3px 14px light-dark(#2f6fc91f,#0006)}
@@ -64,6 +64,8 @@ body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bot
 .tm input{width:100%;height:44px;padding:0 4px;border:2px solid var(--line);border-radius:14px;background:var(--bg);text-align:center;-webkit-appearance:none;appearance:none;font-size:16px;font-weight:400}
 .tm input::-webkit-calendar-picker-indicator{display:none}.tm input::-webkit-date-and-time-value{text-align:center}
 .tm button{padding:0;font-weight:700;border-color:var(--line);color:var(--ink)}.tm button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}.tm b{text-align:center}.tm .calb{grid-column:1/-1;min-height:40px;padding:4px 10px;font-size:14px;border-color:var(--btn);color:var(--btn);background:var(--card)}
+.jr{display:flex;align-items:center;gap:8px;margin-top:12px;padding:0 14px;min-height:46px;border-radius:999px;background:light-dark(#ffffffb3,#ffffff14)}.jr input{flex:1;border:0;background:none;font-family:Jua,"IBM Plex Sans KR",sans-serif;font-size:17px;padding:8px 0;outline:none}.jr:focus-within{outline:3px solid var(--out);outline-offset:2px}.jr input:disabled{opacity:.7}
+.jl{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:6px}.jl li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:10px 14px;background:var(--card);border-radius:16px;box-shadow:var(--sh);font-size:15px}.jl b{color:var(--btn)}
 .ban{display:block;width:100%;height:auto;max-height:min(510px,70vh);object-fit:contain;background:var(--card);border-radius:22px;margin-bottom:12px;border:3px solid var(--card);box-shadow:var(--sh)}.days button{position:relative}.days em{position:absolute;top:4px;right:4px;width:9px;height:9px;border:2px solid currentColor;border-radius:50%}
 </style>
 <header class="top"><div class="in">
@@ -76,6 +78,7 @@ body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bot
   <div class="now"><div><span id="stk" class="stk"></span><h1 id="head">오늘 계획</h1><p id="sub"></p></div>
     <div class="tm"><button id="calB" class="calb">📅 학습 달력</button><label for="tw">기상</label><i></i><input type="time" id="tw"><i></i>
       <label for="ts">취침</label><b id="to" aria-hidden="true"></b><input type="time" id="ts"><button id="tb" aria-label="동그라미 표시" aria-pressed="false">O</button></div></div>
+  <label class="jr"><span aria-hidden="true">✏️</span><input id="jr" maxlength="60" autocomplete="off" placeholder="오늘의 한 줄 일기 (안 써도 괜찮아요)" aria-label="한 줄 일기"></label>
 </div></header>
 
 <style>
@@ -194,7 +197,7 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weig
 <div class="sheet" id="cal" role="dialog" aria-modal="true" aria-labelledby="calT" hidden>
   <div class="hd"><div class="in"><div class="row"><h2 id="calT">학습 달력</h2><button id="calX">닫기</button></div>
     <div class="cm"><button id="calP" aria-label="이전 달">‹</button><b id="calM"></b><button id="calN" aria-label="다음 달">›</button></div></div></div>
-  <div class="in" style="padding-bottom:32px"><div class="cg" id="calG"></div><div class="lg" id="calL"></div>
+  <div class="in" style="padding-bottom:32px"><div class="cg" id="calG"></div><div class="lg" id="calL"></div><h2 style="margin:22px 0 0;font-size:20px" id="calJH"></h2><ul class="jl" id="calJ"></ul>
     <p class="mute" style="margin-top:10px;text-align:center">날짜를 누르면 그날 플래너로 이동해요.</p></div>
 </div>
 </div>
@@ -276,8 +279,9 @@ function rows(){const lk=locked(day)||RO,dis=lk?' disabled':'';lockUI();$('tasks
   for(const[i,,,x]of subs(day)){if(x)$('x-'+i).value=xn(day,i);$('t-'+i).value=data.rec[day]?.t?.[i]||'';grow($('t-'+i));sync(i)}}
 function sync(i,skip){const v=pct(day,i),off=RO||!has(day,i)||day>today()||locked(day)||!data.rec[day]?.w;for(const k of['n-','r-','b-'])$(k+i).disabled=off;if(skip!=='n')$('n-'+i).value=v;if(skip!=='r')$('r-'+i).value=v;$('r-'+i).style.setProperty('--p',v+'%');$('b-'+i).textContent=v>=100?'완료됨':'완료';$('b-'+i).setAttribute('aria-pressed',v>=100)}
 const R=z=>{const r=data.rec[day]??={t:{},p:{}};if(day<today()&&!z)r.late=1;return r};
-function times(){const r=data.rec[day]||{},f=day>today();$('tw').value=r.w||'';$('ts').value=r.s||'';mark();const lk=locked(day),yd=day===plus(today(),-1);$('tw').disabled=RO||f||lk||noBed(day);needUI();for(const i of['ts','tb'])$(i).disabled=RO||f||lk&&!yd;dMemoUI()}
+function times(){const r=data.rec[day]||{},f=day>today();if(document.activeElement!==$('jr'))$('jr').value=r.j||'';$('jr').disabled=RO||f;$('jr').placeholder=RO?(r.j?'':'이 날은 한 줄 일기가 없어요'):day===today()?'오늘의 한 줄 일기 (안 써도 괜찮아요)':`${md(day)}의 한 줄 일기`;$('tw').value=r.w||'';$('ts').value=r.s||'';mark();const lk=locked(day),yd=day===plus(today(),-1);$('tw').disabled=RO||f||lk||noBed(day);needUI();for(const i of['ts','tb'])$(i).disabled=RO||f||lk&&!yd;dMemoUI()}
 function mark(){const o=!!data.rec[day]?.o;$('to').textContent=o?'O':'';$('tb').setAttribute('aria-pressed',o)}
+$('jr').oninput=()=>{if(RO||day>today())return;const v=$('jr').value;const r=R(1);if(v.trim())r.j=v;else delete r.j;keep()};
 $('tw').oninput=()=>{R(1).w=$('tw').value;keep();for(const[i]of subs(day))sync(i);needUI()};$('ts').oninput=()=>{R(1).s=$('ts').value;keep()};$('tb').onclick=()=>{const r=R(1);r.o=r.o?0:1;keep();mark();head()};
 const setP=(i,v,skip)=>{R().p[i]=Math.max(0,Math.min(100,Math.round(+v||0)));keep();sync(i,skip);head()};
 const idOf=e=>e.target.closest('.task')?.dataset.i;
@@ -334,7 +338,7 @@ function report(m){const t=today(),L=[],ds=[];for(let d=m+'-01';d.startsWith(m);
   L.push('■ 날짜별 기록 (평균%, 기상, 취침, 수면, O)');
   for(const d of ds){const r=data.rec[d]||{},s=score(d),sp=sleepOf(d);if(s!=null){sc.push(s);if(s<90){out++;run=0}else{run++;best=Math.max(best,run)}if(s>=100)free++}
     if(r.s){bedN++;if(r.o)on++}if(sp!=null){sl+=sp;sln++}
-    L.push(`${md(d)}(${W[wd(d)]}) 평균 ${s==null?'계획 없음':s+'%'} | 기상 ${r.w||'-'} | 취침 ${r.s?(r.o?'O ':'')+r.s:'-'} | 수면 ${sp==null?'-':Math.floor(sp/60)+'시간 '+sp%60+'분'}${r.late?' | 나중에 수정함':''}`);
+    L.push(`${md(d)}(${W[wd(d)]}) 평균 ${s==null?'계획 없음':s+'%'} | 기상 ${r.w||'-'} | 취침 ${r.s?(r.o?'O ':'')+r.s:'-'} | 수면 ${sp==null?'-':Math.floor(sp/60)+'시간 '+sp%60+'분'}${r.late?' | 나중에 수정함':''}${r.j?.trim()?' | 한 줄: '+r.j.trim():''}`);
     for(const[i,n]of subs(d))if(has(d,i))L.push(`  - ${n} ${pct(d,i)}%: ${(r.t?.[i]||'').replace(/\s+/g,' ').trim()||'(내용 없음)'}`)}
   const av=sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length):null;
   L.push('','■ 이 달 요약',`기록한 날 ${sc.length}일 / 평균 ${av==null?'-':av+'%'} / 통과(90% 이상) ${sc.length-out}일 / 아웃(90% 미만) ${out}일 / 자유(100%) ${free}일 / 최장 무아웃 ${best}일`);
@@ -497,9 +501,10 @@ function cal(){const t=today(),f=cm+'-01',lead=wd(f),n=new Date(+cm.slice(0,4),+
   $('calM').textContent=`${cm.slice(0,4)}년 ${+cm.slice(5)}월`;$('calP').disabled=cm<=CM0;$('calN').disabled=cm>=CM1;
   for(let k=0;k<lead;k++)h+='<span></span>';
   for(let k=1;k<=n;k++){const d=cm+'-'+p2(k),s=d<=t?score(d):null,ok=d>=BEGIN&&d<=END,fc=s!=null?face(s):'';if(fc)c[fc]++;
-    h+=`<button data-d="${d}" class="${s==null?'nd':''}${d===t?' today':''}" ${ok?'':'disabled'} aria-label="${+cm.slice(5)}월 ${k}일 ${s!=null?s+'%':'기록 없음'}">${data.rec[d]?.o?'<em></em>':''}${k}${s!=null?CAT(fc)+`<i>${s>=100?'자유':s+'%'}</i>`:''}</button>`}
+    h+=`<button data-d="${d}" class="${s==null?'nd':''}${d===t?' today':''}" ${ok?'':'disabled'} aria-label="${+cm.slice(5)}월 ${k}일 ${s!=null?s+'%':'기록 없음'}">${data.rec[d]?.o?'<em></em>':''}${k}${data.rec[d]?.j?.trim()?'✏️':''}${s!=null?CAT(fc)+`<i>${s>=100?'자유':s+'%'}</i>`:''}</button>`}
   $('calG').innerHTML=W.map(w=>`<span class="wh">${w}</span>`).join('')+h;
-  $('calL').innerHTML=[['h','90% 이상'],['m','51~89%'],['c','50% 이하']].map(([k,l])=>`<div>${CAT(k)}<b>${c[k]}일</b><span class="mute">${l}</span></div>`).join('')}
+  $('calL').innerHTML=[['h','90% 이상'],['m','51~89%'],['c','50% 이하']].map(([k,l])=>`<div>${CAT(k)}<b>${c[k]}일</b><span class="mute">${l}</span></div>`).join('');
+  const js=Object.keys(data.rec).filter(d=>d.startsWith(cm)&&data.rec[d].j?.trim()).sort();$('calJH').textContent=`✏️ ${+cm.slice(5)}월의 한 줄 일기 · ${js.length}개`;$('calJ').innerHTML=js.length?js.map(d=>`<li><b>${md(d)} ${W[wd(d)]}</b><span>${esc(data.rec[d].j)}</span></li>`).join(''):'<li style="grid-template-columns:1fr"><span class="mute">이 달에는 아직 한 줄 일기가 없어요.</span></li>'}
 $('calB').onclick=()=>{cm=day.slice(0,7);cal();$('cal').hidden=false;document.body.style.overflow='hidden';$('calX').focus()};
 const calClose=()=>{$('cal').hidden=true;document.body.style.overflow='';$('calB').focus()};
 $('calX').onclick=calClose;addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cal').hidden)calClose()});
@@ -547,7 +552,7 @@ $('mmS').onclick=async()=>{const v=$('mmI').value.trim();if(!v)return;$('mmS').d
 function dMemoUI(){const l=memos.filter(m=>m.day===day&&m.from==='t');$('dMemo').innerHTML=l.map(m=>`<div class="dmemo"><b>💌 선생님 메모</b> <span class="mute" style="color:inherit">${tm2(m.at)}</span><p>${esc(m.text)}</p></div>`).join('')}
 // ───── 서버와 실시간 연결
 let toastT=0;const toast=t=>{let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.className='toast';e.setAttribute('role','status');document.body.append(e)}e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,6000);e.onclick=()=>{e.hidden=true;if(/쪽지/.test(t))mmOpen('')}};
-const busy=()=>!!document.activeElement?.closest?.('.task,.tm,#mm,#wd');
+const busy=()=>!!document.activeElement?.closest?.('.task,.tm,.jr,#mm,#wd');
 const redraw=()=>{alUI();bkUI();if(busy()&&!RO){head();return}head();rows();times();if(!$('ar').hidden)arShow();if(!$('cal').hidden)cal()};
 PB.onData((d,at)=>{if(at)lastAt=at;
   if(!d){if(!RO&&Object.keys(data.rec).length)keep();tbarUI();return}

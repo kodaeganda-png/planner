@@ -3,8 +3,8 @@ importScripts('./config.js');
 import { initializeApp } from 'firebase/app';
 import { getMessaging, onBackgroundMessage } from 'firebase/messaging/sw';
 
-const VER = 'planner-app-v6';
-const SHELL = ['./', './index.html', './app.js?v=6', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
+const VER = 'planner-app-v7';
+const SHELL = ['./', './index.html', './app.js?v=7', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VER).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
