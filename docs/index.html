@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>2027 학습 플래너</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="학습 플래너">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#d6ebff">
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Jua&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f8ff,#141a26);--card:light-dark(#fff,#1d2536);--ink:light-dark(#2b3550,#eef3ff);--mute:light-dark(#5f6b8a,#a9b4cf);--hi:light-dark(#a8d8ff,#2f5d8f);--hi2:light-dark(#ffc8d9,#7a3d55);--field:light-dark(#d6ebff,#1f2d46);--line:light-dark(#d3e1f4,#33405a);--out:light-dark(#e8476b,#ff8fa6);--btn:light-dark(#2f6fc9,#8cc4ff);--btnink:light-dark(#fff,#141a26);--pink:light-dark(#ffb3c8,#c06a86);--sh:0 3px 14px light-dark(#2f6fc91f,#0006)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.in{max-width:760px;margin:auto;padding-inline:16px}
+h1,h2,p,ul{margin:0}h1,h2,.bar>b{font-family:Jua,"IBM Plex Sans KR",sans-serif;font-weight:400}h1{font-size:clamp(32px,8.6vw,44px);line-height:1.1}h2{font-size:22px;margin-bottom:10px}
+section{margin-top:16px;padding:18px 16px;background:var(--card);border-radius:20px;box-shadow:var(--sh)}
+.mute{color:var(--mute);font-size:14px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:2px solid var(--btn);border-radius:999px;background:var(--card);color:var(--btn);font-weight:600;cursor:pointer}
+button.go{background:var(--btn);color:var(--btnink);font-weight:600;width:100%}
+button:disabled,input:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--out);outline-offset:2px}
+textarea{display:block;width:100%;border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:9px 12px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+#gate{min-height:100vh;display:grid;place-items:center;padding:24px}#gate .box{width:100%;max-width:380px;background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:24px 20px;text-align:center}#gate .box svg{width:84px;height:84px}
+#gate input{margin-top:10px;text-align:left}#gate .go{margin-top:14px}
+.tbar{margin-top:16px;padding:14px 16px;border-radius:20px;background:light-dark(#eef7ee,#1f3326);border:2px solid light-dark(#b8e6c9,#3f7a57)}.tbar h2{margin:0 0 6px;font-size:20px}.tbar .rq{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-top:1px dotted var(--line)}.tbar .rq button{min-height:36px;padding:4px 14px}
+.live{display:inline-flex;align-items:center;gap:6px;font-weight:600}.live::before{content:"";width:9px;height:9px;border-radius:50%;background:#3fbf6b}.live.off::before{background:var(--mute)}
+.mbtn{position:relative;min-height:44px;width:48px;padding:0;display:grid;place-items:center;flex:none;font-size:18px}.mbtn b{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--out);color:#fff;font-size:11px;line-height:18px}
+.dmemo{margin-top:12px;padding:12px 16px;border-radius:18px;background:light-dark(#fff0f4,#3a2230);border:2px solid var(--pink)}.dmemo p{margin-top:4px;white-space:pre-wrap}
+.ml{list-style:none;padding:0;margin:14px 0 0;display:grid;gap:8px}.ml li{max-width:85%;padding:9px 13px;border-radius:18px;background:var(--card);box-shadow:var(--sh);white-space:pre-wrap}.ml li.me{justify-self:end;background:var(--hi);color:light-dark(#2b3550,#eef3ff)}.ml small{display:block;font-size:11px;color:var(--mute);margin-top:3px}.ml li.me small{color:inherit;opacity:.7}
+.toast{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);z-index:50;padding:12px 16px;border-radius:16px;background:var(--btn);color:var(--btnink);box-shadow:var(--sh);font-weight:600}
+</style>
+<div id="gate"><div class="box"><span id="gCat"></span><h1 style="font-size:30px;margin:6px 0 4px">2027 학습 플래너</h1><p class="mute" id="gMsg">불러오는 중이에요…</p>
+  <form id="gF" hidden><input id="gE" class="fld" type="email" autocomplete="username" placeholder="아이디 (이메일)" aria-label="아이디" required><input id="gP" class="fld" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호" required><button class="go" id="gB">로그인</button><p class="mute" id="gN" role="status" style="margin-top:8px"></p></form>
+  <button id="gOut" hidden style="margin-top:12px">로그아웃</button></div></div>
+<div id="appRoot" hidden>
+<style>
+.top{background:var(--field);padding-block:12px 20px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}.top::after{content:"";position:absolute;inset:auto -30px -50px auto;width:160px;height:160px;border-radius:50%;background:light-dark(#ffffff80,#ffffff0d);pointer-events:none}.top .in{position:relative;z-index:1}.bar>b{font-size:18px;display:flex;align-items:center;gap:5px;white-space:nowrap}.bar>b svg{width:30px;height:30px;flex:none;display:block}.lamps span{white-space:nowrap}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.lamps{display:flex;flex:none;gap:5px;align-items:center;font-weight:600}.lamps i{width:19px;height:19px;border-radius:50%;border:2px dashed var(--mute);background:var(--card)}.lamps i.on{background:var(--out);border:2px solid var(--out)}
+.pick{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto auto;gap:6px;margin-bottom:8px}
+.pick select{min-height:44px;width:100%;padding:6px 12px;border:2px solid var(--btn);border-radius:999px;background:var(--card);color:var(--ink);font-weight:600}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:16px}.days button{padding:6px 0;line-height:1.25;font-size:15px;border-radius:16px;border-color:transparent;color:var(--ink)}.days span{display:block;font-size:13px}
+.days button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}.days .bad span{color:var(--out);font-weight:700}.days .bad[aria-pressed=true] span{color:inherit}
+.top p{margin-top:5px}
+.now{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}.now h1{font-size:clamp(23px,6.5vw,44px);line-height:1.15}
+.tm{display:grid;grid-template-columns:auto 15px 92px 40px;gap:6px 4px;align-items:center;font-size:15px;font-weight:600}
+.tm input{width:100%;height:44px;padding:0 4px;border:2px solid var(--line);border-radius:14px;background:var(--bg);text-align:center;-webkit-appearance:none;appearance:none;font-size:16px;font-weight:400}
+.tm input::-webkit-calendar-picker-indicator{display:none}.tm input::-webkit-date-and-time-value{text-align:center}
+.tm button{padding:0;font-weight:700;border-color:var(--line);color:var(--ink)}.tm button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}.tm b{text-align:center}.tm .calb{grid-column:1/-1;min-height:40px;padding:4px 10px;font-size:14px;border-color:var(--btn);color:var(--btn);background:var(--card)}
+.ban{display:block;width:100%;height:auto;max-height:min(510px,70vh);object-fit:contain;background:var(--card);border-radius:22px;margin-bottom:12px;border:3px solid var(--card);box-shadow:var(--sh)}.days button{position:relative}.days em{position:absolute;top:4px;right:4px;width:9px;height:9px;border:2px solid currentColor;border-radius:50%}
+</style>
+<header class="top"><div class="in">
+  <img id="ban" class="ban" alt="" hidden>
+  <div class="bar"><b><span id="logo" aria-hidden="true"></span>2027 학습 플래너 <span id="dday" style="color:var(--btn)"></span></b><div style="display:flex;align-items:center;gap:6px;flex:none"><div class="lamps" id="lamps" role="img"></div><button id="rsB" class="rsb" aria-expanded="false" aria-label="아웃 리셋" title="아웃 리셋"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/></svg></button></div></div>
+  <div id="rsP" class="rsp" hidden><b>아웃 카운트 리셋</b> <span class="mute" style="color:inherit">선생님 폰에서만 보이는 버튼이에요. 누르면 학생 폰도 바로 0개가 돼요.</span>
+    <button id="rsO" class="go" style="margin-top:10px">아웃 0개로 돌리기</button><p class="mute" id="rsN" role="status" style="margin-top:6px;color:inherit"></p></div>
+  <div class="pick"><select id="mon" aria-label="월"></select><select id="wk" aria-label="주차"></select><button id="now">오늘</button><button id="mB" class="mbtn" aria-label="쪽지" title="쪽지">💌<b id="mBadge" hidden></b></button></div>
+  <div class="days" id="days"></div>
+  <div class="now"><div><span id="stk" class="stk"></span><h1 id="head">오늘 계획</h1><p id="sub"></p></div>
+    <div class="tm"><button id="calB" class="calb">📅 학습 달력</button><label for="tw">기상</label><i></i><input type="time" id="tw"><i></i>
+      <label for="ts">취침</label><b id="to" aria-hidden="true"></b><input type="time" id="ts"><button id="tb" aria-label="동그라미 표시" aria-pressed="false">O</button></div></div>
+</div></header>
+
+<style>
+.task{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:14px 16px;margin-top:12px}.task .tt>b{font-family:Jua,"IBM Plex Sans KR",sans-serif;font-weight:400;font-size:19px;display:flex;align-items:center;gap:7px}.task .tt>b::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--dot,var(--hi));flex:none}.task:nth-child(4n+2){--dot:var(--pink)}.task:nth-child(4n+3){--dot:light-dark(#b8e6c9,#3f7a57)}.task:nth-child(4n){--dot:light-dark(#ffe08a,#8a7330)}
+.task .tt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
+.task label.pc{display:flex;align-items:baseline;font-weight:700;gap:2px;flex:none}.task .pc input{width:56px;min-height:32px;text-align:right;border:0;border-bottom:1.5px solid var(--line);background:none;font-weight:700;padding:0 2px;appearance:textfield;-moz-appearance:textfield}
+.pc input::-webkit-inner-spin-button{display:none}
+.task textarea{min-height:44px;resize:none;overflow:hidden;line-height:1.4}
+.task .xn{flex:1;min-height:36px;border:0;border-bottom:2px dashed var(--btn);font-family:Jua,"IBM Plex Sans KR",sans-serif;font-size:18px;font-weight:400;background:none;font-weight:700;padding:0 2px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;margin-top:6px}.xt .ctl{grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+.ctl button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}.ctl .del{border-color:var(--line);color:var(--mute);padding:8px 12px}.ctl .del.sure{border-color:var(--out);color:var(--out)}
+.pickimg{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;background:var(--btn);color:var(--btnink);font-weight:600;cursor:pointer}.pickimg:focus-within{outline:3px solid var(--out);outline-offset:2px}.lock{margin-top:16px;padding:16px;border-radius:20px;background:light-dark(#fff0f4,#3a2230);border:2px dashed var(--pink)}.fld{min-height:44px;width:100%;padding:6px 14px;border:2px solid var(--line);border-radius:999px;background:var(--card)}.rsb{min-height:32px;width:32px;padding:0;display:grid;place-items:center;flex:none}.rsp{background:var(--card);border-radius:18px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--sh)}.stk{display:inline-flex;align-items:center;gap:4px;margin-bottom:6px;padding:3px 12px;border-radius:999px;background:var(--card);color:var(--btn);font-family:Jua,sans-serif;font-size:16px;box-shadow:var(--sh)}.stk.z{color:var(--mute)}#rpS.hot{outline:3px solid var(--pink)}.need{margin-top:16px;padding:12px 16px;border-radius:18px;background:light-dark(#fff7d6,#3a3320);border:2px dashed light-dark(#f0c949,#8a7330);font-weight:600}.add{width:100%;margin-top:12px;border-style:dashed;background:none;min-height:52px;font-size:17px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:linear-gradient(90deg,var(--hi),var(--hi2)) 0 11px/var(--p,0%) 22px no-repeat,linear-gradient(var(--line),var(--line)) 0 11px/100% 22px no-repeat;border-radius:11px;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--card);border:3px solid var(--btn);box-shadow:var(--sh)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--card);border:3px solid var(--btn)}
+</style>
+<main class="in" style="padding-bottom:32px">
+  <div class="tbar" id="tbar" hidden><h2>👀 선생님 보기</h2><p><span class="live off" id="tLive">연결 중</span></p><p class="mute" style="margin-top:4px">학생 기록은 보기만 할 수 있어요. 아래 날짜를 눌러 다른 날도 볼 수 있어요.</p><div id="tReq"></div>
+    <button id="tMemo" class="go" style="margin-top:10px">💌 이 날짜에 메모 남기기</button></div>
+  <div class="lock" id="lock" hidden><b>🔒 마감된 날이에요</b><p class="mute" style="color:inherit" id="lkT">새벽 2시가 지나서 잠겼어요. 고치려면 선생님 허락이 필요해요.</p>
+    <button id="lkR" style="margin-top:10px">선생님께 수정 요청하기</button>
+    <p id="lkB" hidden style="margin-top:10px;font-weight:600">선생님께 요청을 보냈어요. 허락하면 바로 열려요.</p>
+    <button id="lkG" class="go" hidden style="margin-top:10px">이 날 수정 허락하기</button><p class="mute" id="lkN" role="status" style="margin-top:6px;color:inherit"></p></div>
+  <div id="dMemo"></div>
+  <div class="need" id="need" hidden><span id="needT"></span> <button id="needB" hidden style="margin-top:8px;display:block">어제로 가서 취침 시간 적기</button></div>
+  <p class="mute" id="lkU" hidden style="margin-top:12px">🔓 선생님 허락으로 열려 있어요. 오늘 새벽 2시에 다시 잠겨요.</p>
+  <div id="tasks"></div>
+  <p class="mute" id="store" hidden style="padding-top:12px">이 폰에 임시 저장이 안 돼요. 인터넷이 연결돼 있으면 서버에는 저장돼요.</p>
+  <p class="mute" id="sync" style="padding-top:10px"></p>
+<style>
+.res{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:12px;align-items:center;padding:14px;border-radius:18px;background:var(--bg);margin-bottom:12px}.res svg{width:46px;height:46px;display:block}.res strong{font-size:38px!important}.res strong{font-size:44px;line-height:1;font-variant-numeric:tabular-nums}.res b{font-size:20px;line-height:1.3;display:block}.res.free{background:linear-gradient(120deg,var(--hi),var(--hi2))}
+.prep{list-style:none;padding:0;display:grid}.prep li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:2px dotted var(--line)}.prep li:last-child{border:0}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+</style>
+  <section id="self"><h2>쉬기 전 스스로 확인</h2><div class="res" id="res"><span id="cat" aria-hidden="true"></span><strong id="rp"></strong><div><b id="rm"></b><span class="mute" id="rs" style="color:inherit"></span></div></div>
+    <button class="go" id="close"></button><p class="mute" id="closeN" style="margin-top:8px"></p></section>
+  <section><h2 id="pt"></h2><ul class="prep" id="prep"></ul></section>
+  <section><h2>아웃 카운트</h2><p id="ot"></p><p class="mute" style="margin-top:6px">하루 평균 90% 이상이면 통과, 100%면 그날은 자유예요. 90% 아래로 마감되면 아웃 하나가 칠해져요. 마감을 누르지 않아도 다음 날 새벽 2시에 자동으로 마감되고, 그 뒤로는 선생님 허락이 있어야 고칠 수 있어요.</p><button id="again" hidden style="margin-top:12px">선생님과 이야기했어요, 다시 시작</button></section>
+  <section><h2>꾸미기</h2><p class="mute">좋아하는 사진을 골라 맨 위에 걸어 보세요. 사진은 이 폰에만 저장되고 어디에도 올라가지 않아요.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><label class="pickimg"><input type="file" id="bgF" accept="image/*" hidden><span id="bgL">배경 사진 고르기</span></label><button id="bgX" hidden>사진 빼기</button></div><p class="mute" id="bgN" role="status" style="margin-top:6px"></p></section>
+  <section id="rpS"><h2>월말 결산</h2><p class="mute" id="rpH"></p>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px"><select id="rpM" aria-label="결산할 달" class="fld"></select><button id="rpB" class="go" style="width:auto">결산하기</button></div>
+    <p class="mute" id="rpN" role="status" style="margin-top:6px"></p><textarea id="rpT" rows="4" readonly hidden aria-label="결산 내용" style="margin-top:8px;font-size:13px"></textarea></section>
+  <section><details><summary>앱 설정</summary>
+    <h3 style="margin:14px 0 6px;font-size:16px">알림</h3><button id="pushB" class="go">🔔 이 폰에서 알림 받기</button><p class="mute" id="pushN" role="status" style="margin-top:6px"></p>
+    <div id="upBox"><h3 style="margin:18px 0 6px;font-size:16px">드라이브 업로드 링크</h3><div style="display:flex;gap:8px"><input id="upI" class="fld" type="url" autocomplete="off" placeholder="https://script.google.com/…/exec?k=…" aria-label="드라이브 업로드 링크" style="flex:1"><button id="upS">저장</button></div><p class="mute" id="upN" role="status" style="margin-top:4px">여기 넣으면 학생 폰 아카이브에 사진 올리기 버튼이 바로 생겨요.</p></div>
+    <h3 style="margin:18px 0 6px;font-size:16px">계정</h3><p class="mute" id="acct"></p><button id="outB" style="margin-top:8px">로그아웃</button></details></section>
+  <section><details><summary>기록 백업하기</summary><p class="mute">기록은 선생님 서버에 자동으로 저장돼요. 그래도 한 달에 한 번 코드를 복사해 메모 앱에 보관해 두면 안심이에요.</p><button id="bk" style="margin:10px 0">백업 코드 복사</button><div id="rsBox"><textarea id="bkT" rows="3" aria-label="백업 코드" placeholder="예전 플래너의 백업 코드를 여기에 붙여넣으면 기록을 옮겨 와요"></textarea><button id="rs2" style="margin-top:8px">이 코드로 되돌리기</button></div><p class="mute" id="bkN" role="status" style="margin-top:6px"></p></details></section>
+  <button class="go" id="arB" style="margin-top:16px;min-height:56px;font-size:18px;font-family:Jua,sans-serif;font-weight:400">📚 아카이브</button>
+</main>
+<style>
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;min-height:40px;padding:4px 14px;background:var(--card);color:var(--ink);border-color:var(--line)}.tabs button[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:var(--btn)}.tabs .plus{border-style:dashed;color:var(--btn);border-color:var(--btn)}
+.ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 12px}.ph button{padding:0;border:0;border-radius:12px;overflow:hidden;aspect-ratio:3/4;background:var(--bg);min-height:0}.ph img{width:100%;height:100%;object-fit:cover;display:block}
+#tvL .ph{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}#tvL .ph button{aspect-ratio:1;overflow:hidden;padding:0;width:100%;height:auto}#tvL .ph img{width:100%;height:100%;object-fit:cover;display:block}
+#upL{display:block}#upL[hidden]{display:none}a.dvA{display:flex;justify-content:center;align-items:center;min-height:48px;padding:8px 16px;border-radius:999px;border:2px solid var(--btn);font-weight:600;text-decoration:none;background:var(--card);color:var(--btn)}a.dvA[hidden]{display:none}a.dvA.go{background:var(--btn);color:var(--btnink)}.dvA[aria-disabled]{opacity:.45;pointer-events:none}
+.dh{font-weight:700;font-size:14px;color:var(--mute);margin-top:6px}
+.pick2{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:48px;border-radius:999px;background:var(--btn);color:var(--btnink);font-weight:600;cursor:pointer}.pick2:focus-within{outline:3px solid var(--out);outline-offset:2px}
+.wrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:6px}
+.wl{list-style:none;padding:0;margin:4px 0 0}.wl li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px dotted var(--line);font-size:15px}.wl li b{overflow-wrap:anywhere}.wl button{min-height:32px;padding:0 10px;font-size:13px;border-color:var(--line);color:var(--mute)}
+.tq{font-size:26px;font-family:Jua,sans-serif;text-align:center;padding:16px 8px;background:var(--bg);border-radius:16px;margin:8px 0}
+.tres{border:3px solid var(--btn);border-radius:18px;padding:14px;margin-top:8px}.tres .big{font-size:40px;font-family:Jua,sans-serif;line-height:1}.tres.fail{border-color:var(--out)}
+.vw{position:fixed;inset:0;z-index:30;background:#000e;display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:#fff}.vw img{max-width:100%;max-height:100%;margin:auto;display:block;object-fit:contain}.vw .bar2{display:flex;gap:8px;padding:10px;align-items:center;flex-wrap:wrap}.vw button{color:#fff;border-color:#fff;background:none}.vw input{flex:1;min-width:0}
+</style>
+<div class="sheet" id="ar" role="dialog" aria-modal="true" aria-labelledby="arT" hidden>
+  <div class="hd"><div class="in"><div class="row"><h2 id="arT">📚 아카이브</h2><button id="arX">닫기</button></div><div class="tabs" id="arTabs" role="group" aria-label="과목"></div></div></div>
+  <div class="in" style="padding-bottom:40px">
+    <p class="mute" id="arHint" style="margin-top:14px"></p>
+    <section id="dvS"><h2 id="phT">사진</h2>
+      <div style="display:grid;gap:8px;margin-top:6px"><a id="dvU" class="go dvA" target="_blank" rel="noopener">📁 사진 올리기</a><a id="dvV" class="dvA" target="_blank" rel="noopener">🖼 내 자료 보기</a></div>
+      <p class="mute" id="dvN" style="margin-top:6px">사진은 선생님 구글 드라이브의 과목 폴더에 모여요. 올린 사진은 "내 자료 보기"에서 다시 볼 수 있어요.</p></section>
+    <section id="wd" hidden><h2>영어 단어장</h2>
+      <div id="wAdd"><p class="mute">오늘 외운 단어를 적어 두면 점검일(월·수·금)에 테스트를 볼 수 있어요.</p>
+        <div class="wrow" id="wRow" style="margin-top:8px"><input id="wW" class="fld" placeholder="영단어" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="영단어"><input id="wM" class="fld" placeholder="뜻" autocomplete="off" aria-label="뜻"><button id="wA" class="go" style="width:auto">추가</button></div>
+        <p class="mute" id="wN" role="status" style="margin-top:6px"></p><div id="wList"></div></div>
+      <div id="wTest" style="margin-top:14px"></div>
+      <details id="wPast" style="margin-top:10px"><summary>지난 테스트 결과</summary><div id="wPastL"></div></details>
+    </section>
+    <section id="sendS"><h2>이번 주 현황</h2><p class="mute" id="sendH"></p>
+      <a id="upL" hidden></a><span id="upH" hidden></span>
+      <button id="sendC" style="margin-top:10px;width:100%">이번 주 현황 카드 만들기</button>
+      <p class="mute" id="sendN" role="status" style="margin-top:6px"></p>
+      <div id="sendP" hidden style="margin-top:10px"><p class="mute" style="margin:0 0 8px">카드를 길게 눌러 사진으로 저장하거나 화면을 캡처한 뒤, 아래 버튼으로 <b>주간 현황</b> 폴더에 올려 주세요.</p><div id="sendV"></div><a id="upW" class="go dvA" target="_blank" rel="noopener" style="margin-bottom:8px">📁 주간 현황에 올리기</a><button id="sendOk" style="width:100%">닫기</button></div></section>
+  </div>
+</div>
+<div class="sheet" id="mm" role="dialog" aria-modal="true" aria-labelledby="mmT" hidden>
+  <div class="hd"><div class="in"><div class="row"><h2 id="mmT">💌 쪽지</h2><button id="mmX">닫기</button></div></div></div>
+  <div class="in" style="padding-bottom:140px"><ul class="ml" id="mmL"></ul><p class="mute" id="mmE" style="margin-top:14px"></p></div>
+  <div style="position:fixed;left:0;right:0;bottom:0;background:var(--bg);box-shadow:0 -3px 14px light-dark(#2f6fc91f,#0006);padding:10px 0 calc(10px + env(safe-area-inset-bottom))"><div class="in"><p class="mute" id="mmD" style="margin-bottom:4px"></p><div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end"><textarea id="mmI" rows="2" maxlength="1000" placeholder="쪽지 쓰기" aria-label="쪽지 쓰기"></textarea><button id="mmS" class="go" style="width:auto">보내기</button></div></div></div>
+</div>
+<style>
+.sheet{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+.sheet .hd{position:sticky;top:0;background:var(--field);padding-block:12px 14px;border-radius:0 0 24px 24px;z-index:1}
+.sheet .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sheet h2{margin:0;font-size:24px}
+.cm{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:8px;align-items:center;margin-top:10px}.cm b{text-align:center;font-family:Jua,sans-serif;font-weight:400;font-size:21px}.cm button{padding:0}
+.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:14px}
+.cg .wh{text-align:center;font-size:13px;font-weight:700;color:var(--mute)}.cg .wh:nth-child(7){color:var(--out)}
+.cg button{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;min-height:76px;padding:4px 0 3px;border-radius:14px;border:0;background:var(--card);box-shadow:var(--sh);color:var(--ink);font-weight:600;font-size:13px;line-height:1.2}
+.cg button svg{width:min(40px,100%);height:auto;display:block}.cg button i{font-style:normal;font-size:11px;color:var(--mute)}
+.cg button.today{outline:2.5px solid var(--btn)}.cg button.nd{background:none;box-shadow:none;color:var(--mute)}.cg button.nd svg{opacity:.25}
+.cg button em{position:absolute;top:4px;right:4px;width:8px;height:8px;border:2px solid currentColor;border-radius:50%}
+.lg{display:flex;justify-content:space-around;gap:6px;margin-top:16px;padding:12px;background:var(--card);border-radius:18px;box-shadow:var(--sh)}.lg div{display:flex;flex-direction:column;align-items:center;font-size:13px;text-align:center}.lg svg{width:42px;height:42px}.lg b{font-size:20px;font-family:Jua,sans-serif;font-weight:400}
+</style>
+<div class="sheet" id="cal" role="dialog" aria-modal="true" aria-labelledby="calT" hidden>
+  <div class="hd"><div class="in"><div class="row"><h2 id="calT">학습 달력</h2><button id="calX">닫기</button></div>
+    <div class="cm"><button id="calP" aria-label="이전 달">‹</button><b id="calM"></b><button id="calN" aria-label="다음 달">›</button></div></div></div>
+  <div class="in" style="padding-bottom:32px"><div class="cg" id="calG"></div><div class="lg" id="calL"></div>
+    <p class="mute" style="margin-top:10px;text-align:center">날짜를 누르면 그날 플래너로 이동해요.</p></div>
+</div>
+</div>
+
+<script>
+const $=i=>document.getElementById(i);
+function startPlanner(PB){
+const $=i=>document.getElementById(i),W=['월','화','수','목','금','토','일'],END='2027-11-18',BEGIN='2026-12-14';
+const SUB=[['k','국어','예: 비문학 2지문, 문학 1작품'],['v','영어 단어 학습','예: DAY 12, 40개'],['e','영어','예: 독해 4지문'],['m','수학','예: 대수 문제집 50문제'],['l','인강 수강','예: 대수 12강, 13강']];
+const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),D=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+// 하루는 다음 날 새벽 2시에 끝남
+const today=()=>iso(new Date(Date.now()-72e5)),plus=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)},wd=s=>(D(s).getDay()+6)%7,md=s=>{const d=D(s);return d.getMonth()+1+'/'+d.getDate()},diff=(a,b)=>Math.round((D(b)-D(a))/864e5);
+// 고양이 마스코트 (직접 그린 단순한 고양이). mood: 0 보통, 1 신남
+const CAT=mood=>{const S='#2b3550',P='#ffc8d9';let eyes,mouth,extra='';
+  if(mood===1||mood==='h'){eyes=`<path d="M19 34q4-5 8 0M37 34q4-5 8 0" fill="none" stroke="${S}" stroke-width="2.6" stroke-linecap="round"/>`;mouth=`<path d="M27 40q5 6 10 0z" fill="#ff8fa6" stroke="${S}" stroke-width="2" stroke-linejoin="round"/>`}
+  else if(mood==='m'){eyes=`<circle cx="23" cy="34" r="3" fill="${S}"/><path d="M37 34h8" stroke="${S}" stroke-width="2.6" stroke-linecap="round"/><path d="M18 28l8 1M38 29l7-3" stroke="${S}" stroke-width="2" stroke-linecap="round"/>`;mouth=`<path d="M27 43q6 1 10-4" fill="none" stroke="${S}" stroke-width="2.2" stroke-linecap="round"/>`}
+  else if(mood==='c'){eyes=`<path d="M19 33q4 3 8 0M37 33q4 3 8 0" fill="none" stroke="${S}" stroke-width="2.6" stroke-linecap="round"/>`;mouth=`<path d="M27 45q5-5 10 0" fill="none" stroke="${S}" stroke-width="2.2" stroke-linecap="round"/>`;extra=`<path d="M21 37q-3 6 0 9q3-3 0-9zM43 37q-3 6 0 9q3-3 0-9z" fill="#7cc4ff"/>`}
+  else{eyes=`<circle cx="23" cy="34" r="3" fill="${S}"/><circle cx="41" cy="34" r="3" fill="${S}"/><circle cx="24" cy="33" r="1" fill="#fff"/><circle cx="42" cy="33" r="1" fill="#fff"/>`;mouth=`<path d="M28 41q2 3 4 0q2 3 4 0" fill="none" stroke="${S}" stroke-width="2" stroke-linecap="round"/>`}
+  return`<svg viewBox="0 0 64 64"><path d="M12 26 9 7l17 10M52 26l3-19-17 10" fill="#fff" stroke="#9fb3d4" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 22 12 12l8 5M50 22l2-10-8 5" fill="${P}"/><ellipse cx="32" cy="36" rx="23" ry="20" fill="#fff" stroke="#9fb3d4" stroke-width="2.5"/>${eyes}<ellipse cx="16" cy="42" rx="4" ry="2.6" fill="${P}"/><ellipse cx="48" cy="42" rx="4" ry="2.6" fill="${P}"/>${mouth}${extra}</svg>`};
+const face=s=>s>=90?'h':s<=50?'c':'m';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// 주차: 그 주 목요일이 속한 달 기준
+const WK=[];for(let m=BEGIN;m<=END;m=plus(m,7)){const t=plus(m,3);WK.push({m,ym:t.slice(0,7),n:Math.ceil(+t.slice(8)/7)})}
+const MON=[...new Set(WK.map(w=>w.ym))];
+// 앱 버전: 학생 기록은 서버(Firebase)에 저장. 이 폰에도 임시로 보관. 선생님은 보기만 함
+const RO=PB.role==='t',LK='planner2027app'+(RO?'t':'');
+let data={rec:{},reset:''},TD={},memos=[],saveT=0,lastAt=0;
+try{const v=JSON.parse(localStorage.getItem(LK));if(v&&v.rec)data=v}catch{}
+const meta=()=>{const t=today(),y=plus(t,-1);return{d:t,s:score(t),c:!!data.rec[t]?.c,y,ys:score(y),yc:closed(y)}};
+const keep=(local)=>{try{localStorage.setItem(LK,JSON.stringify(data));$('store').hidden=true}catch{$('store').hidden=false}
+  if(RO||local)return;data._at=Date.now();clearTimeout(saveT);$('sync').textContent='저장하는 중…';
+  saveT=setTimeout(()=>PB.save(data,meta()).then(()=>{$('sync').textContent=navigator.onLine?'✓ 서버에 저장됨':'인터넷이 연결되면 서버에 저장돼요'}).catch(e=>{console.warn(e);$('sync').textContent='서버 저장 실패. 인터넷 연결을 확인해 주세요.'}),700)};
+const clampDay=d=>d<BEGIN?BEGIN:d>END?END:d;
+let day=clampDay(today()),seen=today();
+// 추가 과제: 그날 기록의 x 목록 [{i:id, n:이름}]
+const xs=d=>Array.isArray(data.rec[d]?.x)?data.rec[d].x:[],xn=(d,i)=>xs(d).find(x=>x.i===i)?.n||'';
+const subs=d=>[...SUB.slice(0,wd(d)>4?5:4),...xs(d).map(x=>[x.i,(x.n||'').trim()||'추가 과제','예: 오답 노트 10문제',1])];
+const has=(d,i)=>!!data.rec[d]?.t?.[i]?.trim()||!!xn(d,i).trim(),pct=(d,i)=>data.rec[d]?.p?.[i]||0;
+const planned=d=>subs(d).filter(s=>has(d,s[0]));
+const score=d=>{const x=planned(d);return x.length?Math.floor(x.reduce((a,s)=>a+pct(d,s[0]),0)/x.length):null};
+const closed=d=>d<today()||!!data.rec[d]?.c;
+// 아웃 계산. 검사 묶음(토일월/화수/목금)이 모두 90% 이상이면 통과 1회. 연속 3→4→5회마다 아웃 1개 차감, 12회(4주) 연속이면 3회로 초기화
+function tally(){const t=today(),ds=Object.keys(data.rec).filter(d=>score(d)!=null&&d<=t).sort();let o={outs:0,run:0,need:3,last:''},clean=0,bad=false,hole=false;if(!ds.length)return o;
+  const rz=[data.reset||'',TD.reset||''].sort().pop();let d=rz?plus(rz,1):ds[0];if(d<ds[0])d=ds[0];
+  for(;d<=t&&d<=END;d=plus(d,1)){if(!closed(d))break;const s=score(d);if(s==null)hole=true;else if(s<90){o.outs++;o.run=0;clean=0;bad=true;o.last=d;if(o.outs>=3)break}
+    if([0,2,4].includes(wd(d))){if(!bad&&!hole){o.run++;clean++;if(o.outs&&o.run>=o.need){o.outs--;o.need++;o.run=0}if(clean>=12){o.need=3;clean=0}}else if(hole){o.run=0;clean=0}bad=hole=false}}
+  return o}
+function msg(s,n){if(s==null)return['계획을 먼저 적어요','빈칸에 오늘 할 공부를 적으면 달성률을 체크할 수 있어요.'];
+  if(n===0)return['오늘 할당량 끝, 자유!','약속한 만큼 다 했어요. 마음 편히 쉬세요.'];
+  if(s===0)return['이제 시작이에요, 분발!','첫 과목부터 가볍게 시작해요.'];
+  if(s<50)return['아직 절반 전, 분발!','남은 과목을 하나씩 지워 가요.'];
+  if(s<90)return['조금 더 분발하세요!','90%는 넘겨야 아웃을 피할 수 있어요.'];
+  return['통과! 조금만 더, 끝까지!','아웃은 피했어요. 100%를 채우면 오늘은 자유예요.']}
+
+// 무아웃 연속 일수: 90% 이상으로 마감한 날을 거꾸로 셈. 아웃(90% 미만)이면 끊김, 계획 없는 날은 건너뜀
+function streak(u){let n=0,d=closed(u)?u:plus(u,-1);for(;d>=BEGIN;d=plus(d,-1)){const s=score(d);if(s==null)continue;if(s<90)break;n++}return n}
+function head(){
+  const t=today(),o=tally(),i=WK.findIndex(w=>day>=w.m&&day<=plus(w.m,6)),w=WK[i];
+  const dd=diff(t,END);$('dday').textContent=dd>0?'D-'+dd:dd===0?'D-DAY':'';
+  $('lamps').innerHTML='<span>아웃</span>'+[0,1,2].map(k=>`<i class="${k<o.outs?'on':''}"></i>`).join('');$('lamps').setAttribute('aria-label',`아웃 ${o.outs}개, 총 3개 중`);
+  $('mon').innerHTML=MON.map(m=>`<option value="${m}" ${m===w.ym?'selected':''}>${m.slice(0,4)}년 ${+m.slice(5)}월</option>`).join('');
+  $('wk').innerHTML=WK.filter(x=>x.ym===w.ym).map(x=>`<option value="${x.m}" ${x===w?'selected':''}>${x.n}주차</option>`).join('');
+  $('days').innerHTML=W.map((n,k)=>{const d=plus(w.m,k),s=score(d),c=closed(d)&&d<=t,txt=d===END?'수능':s!=null&&d<=t?(s>=100?'자유':s+'%'):md(d);return`<button data-d="${d}" class="${c&&s!=null&&s<90?'bad':''}" aria-pressed="${d===day}" ${d>END?'disabled':''} aria-label="${md(d)} ${n}요일 ${s!=null?s+'%':'계획 없음'}">${n}${data.rec[d]?.o?'<em></em>':''}<span>${txt}</span></button>`}).join('');
+  const s=score(day),left=planned(day).filter(x=>pct(day,x[0])<100),fut=day>t,r=data.rec[day]||{},m=msg(s,s==null?-1:left.length),done=s!=null&&!left.length;
+  $('head').textContent=day===END?'수능 날이에요':fut?'미리 쓰는 계획':m[0];
+  $('sub').textContent=`${md(day)} ${W[wd(day)]}요일`+(s!=null&&!fut?` · 평균 ${s}%`:'')+(closed(day)&&s!=null?s<90?' · 아웃으로 마감':' · 마감':'')+(r.late?' · 나중에 수정함':'');
+  $('self').hidden=fut;{const n=fut?0:streak(day);$('stk').hidden=fut;$('stk').className='stk'+(n?'':' z');$('stk').textContent=n?`🔥 무아웃 +${n}일차`:'무아웃 도전 시작!'}$('cat').innerHTML=CAT(done?'h':0);$('res').className='res'+(done?' free':'');$('rp').textContent=(s??0)+'%';$('rm').textContent=m[0];$('rs').textContent=done||s==null?m[1]:'남은 과목: '+left.map(x=>`${x[1]} ${pct(day,x[0])}%`).join(', ')+'. '+m[1];
+  $('close').hidden=RO||day!==t||s==null;$('close').textContent=r.c?'마감 취소하고 더 하기':'오늘 공부 마감하기';
+  $('closeN').textContent=day!==t||s==null?'':r.c?(s<90?'아웃 하나가 칠해졌어요. 더 채울 수 있으면 마감을 취소하세요.':'마감했어요. 화면을 캡처해 보내세요.'):s<90?'지금 마감하면 아웃이 하나 칠해져요.':'마감한 뒤 화면을 캡처해 보내세요.';
+  // 검사 안내
+  let c=day;while(![0,2,4].includes(wd(c)))c=plus(c,1);const g=diff(t,c),hw=(wd(c)===0?['토','일','월']:wd(c)===2?['화','수']:['목','금']).join('·'),vw=wd(c)===0?['금·토·일',120]:wd(c)===2?['월·화',80]:['수·목',80];
+  $('pt').textContent=({0:'오늘',1:'내일',2:'모레'}[g]?{0:'오늘',1:'내일',2:'모레'}[g]+' 검사 준비':'검사 준비')+` (${md(c)} ${W[wd(c)]}${wd(c)===4?' 밤':''})`;
+  $('prep').innerHTML=[['국어',`${hw}요일에 공부한 내용을 한 장으로 정리하기`],['영어 단어',`${vw[0]}요일 단어 ${vw[1]}개 시험 준비하기`],['영어','독해 지문과 배운 내용을 한 장으로 정리하기'],['수학',`${hw}요일 문제 다 풀고, 질문할 문제 표시하기. 질문하지 않은 문제는 풀이를 설명할 수 있게 준비하기`]].map(x=>`<li><b>${x[0]}</b><span>${x[1]}</span></li>`).join('');
+  $('ot').textContent=o.outs>=3?'3아웃이에요. 선생님과 먼저 이야기하세요.':(o.outs?`지금 ${o.outs}아웃이에요. 검사 ${o.need-o.run}번을 더 연속으로 통과하면 하나가 지워져요.`:'지금은 아웃이 없어요.')+(data.again?` 다시 시작한 횟수: ${data.again}번`:'');
+  $('again').hidden=RO||o.outs<3;tbarUI();
+}
+const grow=e=>{e.style.height='auto';e.style.height=e.scrollHeight+3+'px'};
+function rows(){const lk=locked(day)||RO,dis=lk?' disabled':'';lockUI();$('tasks').innerHTML=subs(day).map(([i,n,ph,x])=>`<div class="task${x?' xt':''}" data-i="${i}"><div class="tt">${x?`<input class="xn" id="x-${i}"${dis} maxlength="30" placeholder="추가 과제 이름" aria-label="추가 과제 이름">`:`<b>${n}</b>`}<label class="pc"><input type="number" inputmode="numeric" min="0" max="100" id="n-${i}" aria-label="${esc(n)} 달성률">%</label></div><textarea rows="1" id="t-${i}"${dis} maxlength="300" placeholder="${ph}" aria-label="${esc(n)} 계획"></textarea><div class="ctl"><input type="range" min="0" max="100" step="5" id="r-${i}" aria-label="${esc(n)} 달성률 조절"><button id="b-${i}"></button>${x?`<button class="del" id="d-${i}"${dis} aria-label="${esc(n)} 지우기">지우기</button>`:''}</div></div>`).join('')+`<button class="add" id="add"${dis}>+ 과제 추가</button>`;
+  for(const[i,,,x]of subs(day)){if(x)$('x-'+i).value=xn(day,i);$('t-'+i).value=data.rec[day]?.t?.[i]||'';grow($('t-'+i));sync(i)}}
+function sync(i,skip){const v=pct(day,i),off=RO||!has(day,i)||day>today()||locked(day)||!data.rec[day]?.w;for(const k of['n-','r-','b-'])$(k+i).disabled=off;if(skip!=='n')$('n-'+i).value=v;if(skip!=='r')$('r-'+i).value=v;$('r-'+i).style.setProperty('--p',v+'%');$('b-'+i).textContent=v>=100?'완료됨':'완료';$('b-'+i).setAttribute('aria-pressed',v>=100)}
+const R=z=>{const r=data.rec[day]??={t:{},p:{}};if(day<today()&&!z)r.late=1;return r};
+function times(){const r=data.rec[day]||{},f=day>today();$('tw').value=r.w||'';$('ts').value=r.s||'';mark();const lk=locked(day),yd=day===plus(today(),-1);$('tw').disabled=RO||f||lk||noBed(day);needUI();for(const i of['ts','tb'])$(i).disabled=RO||f||lk&&!yd;dMemoUI()}
+function mark(){const o=!!data.rec[day]?.o;$('to').textContent=o?'O':'';$('tb').setAttribute('aria-pressed',o)}
+$('tw').oninput=()=>{R(1).w=$('tw').value;keep();for(const[i]of subs(day))sync(i);needUI()};$('ts').oninput=()=>{R(1).s=$('ts').value;keep()};$('tb').onclick=()=>{const r=R(1);r.o=r.o?0:1;keep();mark();head()};
+const setP=(i,v,skip)=>{R().p[i]=Math.max(0,Math.min(100,Math.round(+v||0)));keep();sync(i,skip);head()};
+const idOf=e=>e.target.closest('.task')?.dataset.i;
+$('tasks').oninput=e=>{const i=idOf(e),k=e.target.id[0];if(!i||RO||locked(day))return;
+  if(k==='t'||k==='x'){const r=R();if(k==='t')r.t[i]=e.target.value;else{const o=(r.x||[]).find(x=>x.i===i);if(o)o.n=e.target.value}if(!has(day,i))r.p[i]=0;keep();if(k==='t')grow(e.target);sync(i);head()}else setP(i,e.target.value,k)};
+$('tasks').onchange=e=>{const i=idOf(e);if(e.target.id[0]==='n')sync(i)};
+let delAt=0;
+$('tasks').onclick=e=>{const id=e.target.id||'';if(RO||locked(day))return;
+  if(id==='add'){const r=R(),n='x'+Date.now().toString(36);if(!Array.isArray(r.x))r.x=[];r.x.push({i:n,n:''});keep();rows();head();$('x-'+n).focus();return}
+  if(id.startsWith('d-')){const i=idOf(e),b=e.target;if(!b.classList.contains('sure')||Date.now()-delAt>4000){document.querySelectorAll('.del.sure').forEach(x=>{x.classList.remove('sure');x.textContent='지우기'});delAt=Date.now();b.classList.add('sure');b.textContent='한 번 더';return}
+    const r=R();r.x=xs(day).filter(x=>x.i!==i);delete r.t[i];delete r.p[i];keep();rows();head();return}
+  if(id.startsWith('b-')){const i=idOf(e);setP(i,pct(day,i)>=100?0:100)}};
+const go=d=>{day=clampDay(d);head();rows();times()};
+const goW=m=>{const t=today();go(t>=m&&t<=plus(m,6)?t:m)};
+$('days').onclick=e=>{const b=e.target.closest('[data-d]');if(b)go(b.dataset.d)};
+$('mon').onchange=()=>{const l=WK.filter(w=>w.ym===$('mon').value),t=today();goW((l.find(w=>t>=w.m&&t<=plus(w.m,6))||l[0]).m)};
+$('wk').onchange=()=>goW($('wk').value);$('now').onclick=()=>go(today());
+$('close').onclick=()=>{const r=R();r.c=r.c?0:1;keep();head();if(r.c){const s=score(day);PB.notify('t','오늘 공부 마감',`${md(day)} 평균 ${s}%${s>=100?' · 자유!':s<90?' · 아웃':' · 통과'}`)}if(r.c)scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+let sure=0;$('again').onclick=()=>{if(Date.now()-sure>5000){sure=Date.now();$('again').textContent='한 번 더 누르면 아웃이 0으로 돌아가요';return}data.reset=tally().last;data.again=(data.again||0)+1;sure=0;$('again').textContent='선생님과 이야기했어요, 다시 시작';keep();head()};
+// 잠금: 지난날은 선생님 허락(비밀번호 또는 허락 코드)이 있어야 고칠 수 있음
+const locked=d=>d<today()&&data.ul?.[d]!==today()&&TD.ul?.[d]!==today();
+function lockUI(){const lk=locked(day);$('lock').hidden=!lk;$('lkU').hidden=!(day<today()&&!lk);if(!lk)return;const q=data.req?.[day];
+  $('lkT').textContent=RO?(q?'학생이 이 날 수정을 요청했어요.':'마감된 날이에요. 허락하면 학생이 오늘 새벽 2시까지 고칠 수 있어요.'):'새벽 2시가 지나서 잠겼어요. 고치려면 선생님 허락이 필요해요.';
+  $('lkR').hidden=RO||!!q;$('lkB').hidden=RO||!q;$('lkG').hidden=!RO;$('lkN').textContent=''}
+$('lkR').onclick=()=>{data.req??={};data.req[day]=Date.now();keep();lockUI();PB.notify('t','수정 요청',`${md(day)} ${W[wd(day)]}요일 기록을 고치고 싶어요.`)};
+const allow=d=>{const ul={...(TD.ul||{})};for(const k in ul)if(ul[k]<today())delete ul[k];ul[d]=today();return PB.setTeacher({ul}).then(()=>PB.notify('s','수정 허락됨',`${md(d)} 기록을 오늘 새벽 2시까지 고칠 수 있어요.`))};
+$('lkG').onclick=()=>{$('lkN').textContent='허락하는 중…';allow(day).then(()=>$('lkN').textContent='허락했어요. 학생 폰에서 바로 열려요.').catch(()=>$('lkN').textContent='허락하지 못했어요. 인터넷을 확인해 주세요.')};
+// 선생님 보기 막대: 실시간 표시와 수정 요청 목록
+function tbarUI(){if(!RO)return;$('tbar').hidden=false;const ago=lastAt?Math.round((Date.now()-lastAt)/6e4):null;$('tLive').className='live'+(lastAt?'':' off');
+  $('tLive').textContent=lastAt?`실시간 연결됨 · 학생 마지막 저장 ${ago<1?'방금':ago<60?ago+'분 전':ago<1440?Math.floor(ago/60)+'시간 전':Math.floor(ago/1440)+'일 전'}`:'아직 학생 기록이 없어요';
+  const rq=Object.keys(data.req||{}).filter(d=>locked(d)).sort();
+  $('tReq').innerHTML=rq.map(d=>`<div class="rq"><span>✋ ${md(d)} ${W[wd(d)]}요일 수정 요청</span><button data-al="${d}">허락</button></div>`).join('');
+  $('tMemo').textContent=`💌 ${md(day)} 기록에 메모 남기기`}
+$('tReq').onclick=e=>{const d=e.target.dataset?.al;if(!d)return;e.target.disabled=true;e.target.textContent='허락하는 중';allow(d).then(()=>{e.target.textContent='허락함'}).catch(()=>{e.target.disabled=false;e.target.textContent='다시 시도'})};
+// 아웃 리셋 (처음 1~2주 분량 맞추기용). 선생님이 잠가 달라고 하면 RESET_ON을 false로
+const RESET_ON=RO;
+$('rsB').hidden=!RESET_ON;
+$('rsB').onclick=()=>{const o=$('rsP').hidden;$('rsP').hidden=!o;$('rsB').setAttribute('aria-expanded',o);$('rsN').textContent=''};
+$('rsO').onclick=()=>{if(!RESET_ON)return;const l=tally().last;if(!l){$('rsN').textContent='지금은 지울 아웃이 없어요.';return}
+  PB.setTeacher({reset:l}).then(()=>{TD.reset=l;head();$('rsN').textContent='아웃을 0개로 돌렸어요. 학생 폰에도 바로 반영돼요.'}).catch(()=>$('rsN').textContent='저장하지 못했어요. 인터넷을 확인해 주세요.')};
+// 월말 결산: 한 달 기록을 글로 만들어 복사 (선생님이 프로젝트에 붙여넣으면 결산 자료로 만듦)
+const mins=t=>t?+t.slice(0,2)*60+ +t.slice(3,5):null;
+const sleepOf=d=>{const b=mins(data.rec[d]?.s),w=mins(data.rec[plus(d,1)]?.w);if(b==null||w==null)return null;let bb=b<720?b+1440:b,m=w+1440-bb;return m>0&&m<960?m:null};
+const lastDay=m=>iso(new Date(+m.slice(0,4),+m.slice(5),0));
+const mAvg=m=>{const v=Object.keys(data.rec).filter(d=>d.startsWith(m)&&d<=today()).map(score).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):null};
+function rpUI(){const t=today(),ms=[...new Set([t.slice(0,7),...Object.keys(data.rec).map(d=>d.slice(0,7))])].filter(m=>m>=CM0&&m<=CM1).sort().reverse();
+  const def=t===lastDay(t.slice(0,7))||t.slice(8)>'07'?t.slice(0,7):mAdd(t.slice(0,7),-1);
+  $('rpM').innerHTML=ms.map(m=>`<option value="${m}" ${m===def?'selected':''}>${m.slice(0,4)}년 ${+m.slice(5)}월</option>`).join('');
+  $('rpH').textContent=t===lastDay(t.slice(0,7))?'오늘은 이 달의 마지막 날이에요! 오늘 공부를 마감한 뒤 결산하기를 눌러 선생님께 보내세요.':'매달 마지막 날 결산하기를 눌러 복사된 내용을 선생님께 보내세요.';
+  $('rpS').classList.toggle('hot',t===lastDay(t.slice(0,7)))}
+function report(m){const t=today(),L=[],ds=[];for(let d=m+'-01';d.startsWith(m);d=plus(d,1))if(d>=BEGIN&&d<=t&&d<=END)ds.push(d);
+  let sc=[],out=0,free=0,best=0,run=0,sl=0,sln=0,on=0,bedN=0;
+  L.push(`[2027 학습 플래너 결산] ${m.slice(0,4)}년 ${+m.slice(5)}월`,`만든 때: ${new Date().toLocaleString('ko-KR')}`,'');
+  L.push('■ 날짜별 기록 (평균%, 기상, 취침, 수면, O)');
+  for(const d of ds){const r=data.rec[d]||{},s=score(d),sp=sleepOf(d);if(s!=null){sc.push(s);if(s<90){out++;run=0}else{run++;best=Math.max(best,run)}if(s>=100)free++}
+    if(r.s){bedN++;if(r.o)on++}if(sp!=null){sl+=sp;sln++}
+    L.push(`${md(d)}(${W[wd(d)]}) 평균 ${s==null?'계획 없음':s+'%'} | 기상 ${r.w||'-'} | 취침 ${r.s?(r.o?'O ':'')+r.s:'-'} | 수면 ${sp==null?'-':Math.floor(sp/60)+'시간 '+sp%60+'분'}${r.late?' | 나중에 수정함':''}`);
+    for(const[i,n]of subs(d))if(has(d,i))L.push(`  - ${n} ${pct(d,i)}%: ${(r.t?.[i]||'').replace(/\s+/g,' ').trim()||'(내용 없음)'}`)}
+  const av=sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length):null;
+  L.push('','■ 이 달 요약',`기록한 날 ${sc.length}일 / 평균 ${av==null?'-':av+'%'} / 통과(90% 이상) ${sc.length-out}일 / 아웃(90% 미만) ${out}일 / 자유(100%) ${free}일 / 최장 무아웃 ${best}일`);
+  L.push(`수면: 계산된 날 ${sln}일, 총 ${Math.floor(sl/60)}시간 ${sl%60}분, 하루 평균 ${sln?Math.floor(sl/sln/60)+'시간 '+Math.round(sl/sln%60)+'분':'-'} / 취침 기록 ${bedN}일 중 O ${on}일 (${bedN?Math.round(on/bedN*100):0}%)`);
+  L.push('','■ 달마다 평균 (처음부터)');let cs=0,cn=0;
+  for(let x=CM0;x<=m;x=mAdd(x,1)){const v=Object.keys(data.rec).filter(d=>d.startsWith(x)&&d<=t).map(score).filter(y=>y!=null);cs+=v.reduce((a,b)=>a+b,0);cn+=v.length;L.push(`${x.slice(0,4)}년 ${+x.slice(5)}월: 월평균 ${v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length)+'%':'-'} / 누적평균 ${cn?Math.round(cs/cn)+'%':'-'} (${v.length}일)`)}
+  return L.join('\n')}
+$('rpB').onclick=async()=>{const m=$('rpM').value,txt=report(m);$('rpT').value=txt;try{await navigator.clipboard.writeText(txt);$('rpT').hidden=true;$('rpN').textContent=`${+m.slice(5)}월 결산 내용을 복사했어요. 카톡으로 선생님께 보내세요.`}catch{$('rpT').hidden=false;$('rpT').select();$('rpN').textContent='자동 복사가 안 돼요. 아래 내용을 길게 눌러 전체 복사하세요.'}};
+// 기상 먼저: 기상 시간이 없으면 달성률 체크 불가, 전날 취침이 없으면 기상 입력 불가
+const noBed=d=>{const y=plus(d,-1);return y>=BEGIN&&!data.rec[y]?.s};
+function needUI(){const f=RO||day>today()||locked(day),nb=noBed(day)&&!data.rec[day]?.w,nw=!data.rec[day]?.w;let m='';
+  if(!f&&nb)m=`어제(${md(plus(day,-1))}) 취침 시간이 비어 있어요. 취침 시간을 먼저 적어야 오늘 기상 시간을 적을 수 있어요.`;else if(!f&&nw)m='⏰ 기상 시간을 먼저 적어야 달성률을 체크할 수 있어요. 계획은 지금 적어도 돼요.';
+  $('need').hidden=!m;$('needT').textContent=m;$('needB').hidden=!(m&&nb&&plus(day,-1)>=plus(today(),-1))}
+$('needB').onclick=()=>{go(plus(day,-1));$('ts').focus()};
+// ───── 아카이브: 과목 탭, 사진(IndexedDB, 이 폰에만), 영어 단어장과 점검일 테스트
+const TABS0=['국어','영어','수학','탐구','한국사'],HINT={'국어':'점검일마다 정리한 한 장 요약본을 사진으로 올려 두세요.','영어':'단어장에 매일 단어를 적고, 점검일마다 정리한 한 장 요약본을 사진으로 올려 두세요.','수학':'모르는 문제, 틀린 문제를 사진으로 올려 모아 두세요. 선생님이 비슷한 유형의 문제를 새로 만들어 줄 거예요.','탐구':'정리한 내용을 사진으로 올려 두세요. 나중에 단권화할 때 써요.','한국사':'정리한 내용을 사진으로 올려 두세요. 나중에 단권화할 때 써요.'};
+const tabs=()=>TABS0;let arTab='국어',urls=[];
+const idb=(()=>{let p;return()=>p??=new Promise((ok,no)=>{const r=indexedDB.open('planner2027',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})})();
+const st=async(mode,fn)=>{const db=await idb();return new Promise((ok,no)=>{const t=db.transaction('photos',mode),q=fn(t.objectStore('photos'));let v;if(q)q.onsuccess=()=>v=q.result;t.oncomplete=()=>ok(v);t.onerror=t.onabort=()=>no(t.error)})};
+const shrink=async f=>{const u=URL.createObjectURL(f),im=new Image();try{await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});const sc=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.85))}finally{URL.revokeObjectURL(u)}};
+function arTabsUI(){$('arTabs').innerHTML=tabs().map(t=>`<button data-t="${esc(t)}" aria-pressed="${t===arTab}">${esc(t)}</button>`).join('')}
+function dvUI(){const u=upU(),q='&t='+encodeURIComponent(arTab);$('phT').textContent=arTab==='수학'?'모르는 문제 사진':arTab==='국어'||arTab==='영어'?'요약본 사진':'정리한 사진';
+  for(const [id,v,label] of [['dvU','',`📁 ${arTab} 사진 올리기`],['dvV','&v=1',`🖼 ${arTab} 내 자료 보기`]]){const a=$(id);a.textContent=label;if(u){a.href=u+q+v;a.removeAttribute('aria-disabled')}else{a.removeAttribute('href');a.setAttribute('aria-disabled','true')}}
+  $('dvU').hidden=RO;$('dvN').textContent=RO?'학생이 올린 사진을 과목별로 볼 수 있어요.':u?'사진은 선생님 구글 드라이브의 과목 폴더에 모여요. 올린 사진은 "내 자료 보기"에서 다시 볼 수 있어요.':'선생님이 맨 아래 선생님 메뉴에 드라이브 업로드 링크를 넣으면 버튼을 쓸 수 있어요.'}
+function arShow(){arTabsUI();sendUI();$('arHint').textContent=HINT[arTab]||'';$('wd').hidden=arTab!=='영어';if(arTab==='영어')wUI();dvUI()}
+$('arB').onclick=()=>{$('ar').hidden=false;document.body.style.overflow='hidden';arShow();$('arX').focus()};
+const arClose=()=>{$('ar').hidden=true;document.body.style.overflow='';$('arB').focus()};
+$('arX').onclick=arClose;addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('mm').hidden){mmClose();return}if(!$('ar').hidden)arClose()});
+$('arTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;arTab=b.dataset.t;arShow()};
+// 영어 단어장 + 테스트. 월: 금·토·일 단어, 수: 월·화, 금: 수·목 + 지난 테스트에서 틀린 단어
+const words=()=>data.words??=[];
+const isCheck=d=>[0,2,4].includes(wd(d));
+const range=d=>wd(d)===0?[plus(d,-3),plus(d,-1)]:[plus(d,-2),plus(d,-1)];
+function testSet(d){const[a,b]=range(d),pick=words().filter(w=>w.d>=a&&w.d<=b),prev=Object.keys(data.tests||{}).filter(x=>x<d).sort().pop(),wrong=prev?data.tests[prev].items.filter(i=>!i.ok).map(i=>({w:i.w,m:i.m,d:i.d,re:1})):[];const seen=new Set(pick.map(w=>w.w.toLowerCase()));return[...pick,...wrong.filter(w=>!seen.has(w.w.toLowerCase()))]}
+const norm=s=>s.trim().toLowerCase().replace(/\s+/g,' ');
+function resHTML(d,t){const n=t.items.length,ok=t.items.filter(i=>i.ok).length,p=Math.round(ok/n*100),pass=p>=90,wr=t.items.filter(i=>!i.ok),tm=x=>new Date(x).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'});
+  return`<div class="tres${pass?'':' fail'}"><p class="mute" style="color:inherit">${md(d)} ${W[wd(d)]}요일 단어 테스트 · ${tm(t.start)}~${tm(t.end)} · 다시 볼 수 없어요</p><p style="display:flex;align-items:baseline;gap:10px;margin:6px 0"><span class="big">${ok} / ${n}</span><b style="font-size:20px">${p}% ${pass?'통과':'통과 못 함'}</b></p><p class="mute" style="color:inherit">통과선 90% (${Math.ceil(n*.9)}개)</p>${wr.length?`<p style="margin-top:8px;font-weight:700">틀린 단어 ${wr.length}개 · 다음 테스트에 다시 나와요</p><ul class="wl">${wr.map(i=>`<li><b>${esc(i.w)}</b><span>${esc(i.m)}</span><span style="color:var(--out)">${esc(i.a||'(빈칸)')}</span></li>`).join('')}</ul>`:'<p style="margin-top:8px;font-weight:700">모두 맞혔어요! 🎉</p>'}<p class="mute" style="margin-top:8px;color:inherit">이 화면을 캡처해서 선생님께 보내세요.</p></div>`}
+function wUI(){if(!RO)for(const[d,x]of Object.entries(data.tests||{}))if(d<today()&&!x.end){for(const it of x.items.slice(x.i)){it.a='';it.ok=false}x.i=x.items.length;x.end=Date.now();keep()}
+  const t=today(),ws=words(),tc=ws.filter(w=>w.d===t),run=data.tests?.[t]&&!data.tests[t].end;
+  $('wAdd').hidden=!!run;$('wRow').hidden=RO;$('wN').textContent=`오늘 ${tc.length}개 · 전체 ${ws.length}개`;
+  const by={};for(const w of ws)(by[w.d]??=[]).push(w);const ds=Object.keys(by).sort().reverse();
+  $('wList').innerHTML=ds.slice(0,14).map((d,k)=>`<details ${k===0&&d===t?'open':''}><summary>${md(d)} ${W[wd(d)]}요일 · ${by[d].length}개</summary><ul class="wl">${by[d].map(w=>`<li><b>${esc(w.w)}</b><span>${esc(w.m)}</span>${d===t&&!RO?`<button data-w="${ws.indexOf(w)}" aria-label="${esc(w.w)} 지우기">지우기</button>`:'<span></span>'}</li>`).join('')}</ul></details>`).join('');
+  // 테스트 칸
+  let h='';const T=data.tests?.[t];
+  if(T&&T.end)h=resHTML(t,T);
+  else if(T&&RO)h=`<p class="mute">학생이 지금 단어 테스트를 보고 있어요 (${T.i} / ${T.items.length}).</p>`;
+  else if(T){const it=T.items[T.i];h=`<h3 style="margin:0">단어 테스트 ${T.i+1} / ${T.items.length}</h3><p class="mute">뜻을 보고 영단어를 적으세요. 한 번 넘기면 돌아갈 수 없어요.</p><div class="tq">${esc(it.m)}</div><div class="wrow" style="grid-template-columns:minmax(0,1fr) auto"><input id="tA" class="fld" autocomplete="off" autocapitalize="off" spellcheck="false" autocorrect="off" placeholder="영단어" aria-label="영단어 답"><button id="tN" class="go" style="width:auto">${T.i+1<T.items.length?'다음':'제출'}</button></div>`}
+  else if(isCheck(t)){const s=testSet(t),[a,b]=range(t);h=RO?`<p class="mute">오늘은 점검일이에요. 테스트할 단어 ${s.length}개.</p>`:s.length?`<h3 style="margin:0">오늘은 점검일이에요</h3><p class="mute">${md(a)}~${md(b)} 단어${s.some(w=>w.re)?'와 지난번에 틀린 단어':''} ${s.length}개로 테스트해요. 시작하면 중간에 멈추거나 다시 볼 수 없어요.</p><button id="tS" class="go" style="margin-top:8px">단어 테스트 시작 (${s.length}개)</button>`:`<p class="mute">오늘은 점검일이지만 ${md(a)}~${md(b)}에 적은 단어가 없어요.</p>`}
+  else{let n=t;while(!isCheck(n))n=plus(n,1);h=`<p class="mute">다음 단어 테스트는 ${md(n)} ${W[wd(n)]}요일이에요.</p>`}
+  $('wTest').innerHTML=h;if($('tA'))$('tA').focus();
+  const past=Object.keys(data.tests||{}).filter(d=>data.tests[d].end&&d!==t).sort().reverse();$('wPast').hidden=!past.length;$('wPastL').innerHTML=past.map(d=>resHTML(d,data.tests[d])).join('')}
+const wAdd=()=>{const w=$('wW').value.trim(),m=$('wM').value.trim();if(!w||!m){$('wN').textContent='영단어와 뜻을 모두 적어 주세요.';return}words().push({w,m,d:today()});keep();$('wW').value='';$('wM').value='';wUI();$('wW').focus()};
+$('wA').onclick=wAdd;$('wM').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)wAdd()};$('wW').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('wM').focus()};
+let wdAt=0,tsAt=0;
+$('wd').onclick=e=>{const id=e.target.id;
+  if(e.target.dataset.w!=null){const b=e.target;if(b.textContent!=='한 번 더'||Date.now()-wdAt>4000){wdAt=Date.now();b.textContent='한 번 더';return}words().splice(+b.dataset.w,1);keep();wUI();return}
+  if(id==='tS'){if(Date.now()-tsAt>5000){tsAt=Date.now();e.target.textContent='한 번 더 누르면 시작해요. 다시 볼 수 없어요';return}const s=testSet(today());for(let i=s.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[s[i],s[j]]=[s[j],s[i]]}
+    (data.tests??={})[today()]={items:s.map(w=>({w:w.w,m:w.m,d:w.d})),i:0,start:Date.now()};keep();wUI();return}
+  if(id==='tN')tNext()};
+function tNext(){const T=data.tests?.[today()];if(!T||T.end)return;const it=T.items[T.i];it.a=$('tA').value.trim();it.ok=norm(it.a)===norm(it.w);T.i++;if(T.i>=T.items.length){T.end=Date.now();const ok=T.items.filter(i=>i.ok).length,n=T.items.length,p=Math.round(ok/n*100);PB.notify('t','단어 테스트 결과',`${ok} / ${n} (${p}%) ${p>=90?'통과':'통과 못 함'}`)}keep();wUI()}
+$('wTest').onkeydown=e=>{if(e.target.id==='tA'&&e.key==='Enter'&&!e.isComposing)tNext()};
+// 선생님께 보내기: 지난번 보낸 뒤 새로 올린 사진 전부 + 이번 주 현황 카드(그림)를 폰 공유창으로
+async function newPhotos(){let all=[];try{all=await st('readonly',s=>s.getAll())}catch{}return all.filter(p=>p.ts>(data.sentAt||0)).sort((a,b)=>a.ts-b.ts)}
+async function sendUI(){$('sendH').textContent='일요일마다 현황 카드를 만들어 저장한 뒤 주간 현황 폴더에 올려요.'}
+async function statusCard(){await document.fonts?.ready;const t=today(),mon=plus(t,-wd(t)),days=[...Array(7)].map((_,k)=>plus(mon,k)),o=tally(),F='"IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif',J='Jua,'+F;
+  const tests=Object.entries(data.tests||{}).filter(([d,x])=>d>=mon&&d<=plus(mon,6)&&x.end),np=(await newPhotos()),byTab={};for(const p of np)byTab[p.tab]=(byTab[p.tab]||0)+1;
+  const H=560+7*92+Math.max(1,tests.length)*52+80,c=document.createElement('canvas');c.width=1080;c.height=H;const g=c.getContext('2d');
+  const R=(x,y,w,h,r,f)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=f;g.fill()},T=(s,x,y,sz,col='#2b3550',font=F,wgt=400,al='left')=>{g.font=`${wgt} ${sz}px ${font}`;g.fillStyle=col;g.textAlign=al;g.fillText(s,x,y)};
+  g.fillStyle='#f2f8ff';g.fillRect(0,0,1080,H);R(0,0,1080,230,0,'#d6ebff');
+  T('2027 학습 플래너 · 주간 현황',60,92,52,'#2b3550',J);T(`${md(mon)}(월) ~ ${md(plus(mon,6))}(일)  ·  만든 때 ${new Date().toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}`,60,150,30,'#5f6b8a');
+  const sc=days.filter(d=>d<=t).map(score).filter(x=>x!=null),av=sc.length?Math.round(sc.reduce((a,b)=>a+b,0)/sc.length):null;
+  [['이번 주 평균',av==null?'-':av+'%'],['아웃',o.outs+' / 3'],['무아웃',streak(t)?'+'+streak(t)+'일차':'0일']].forEach(([k,v],i)=>{const x=60+i*330;R(x,260,300,150,28,'#fff');T(k,x+150,310,28,'#5f6b8a',F,600,'center');T(v,x+150,385,56,'#2f6fc9',J,400,'center')});
+  let y=470;T('날짜',70,y,26,'#5f6b8a',F,700);T('평균',330,y,26,'#5f6b8a',F,700);T('기상',560,y,26,'#5f6b8a',F,700);T('취침',800,y,26,'#5f6b8a',F,700);y+=24;
+  for(const d of days){const r=data.rec[d]||{},s=d<=t?score(d):null;R(50,y,980,80,20,d===t?'#e3f0ff':'#fff');T(`${md(d)} ${W[wd(d)]}`,70,y+52,34,'#2b3550',F,700);
+    T(s==null?(d>t?'':'-'):s>=100?'자유':s+'%',330,y+52,36,s==null?'#9aa3b8':s<90?'#e8476b':'#2f6fc9',J);T(r.w||'-',560,y+52,32);T((r.o?'O ':'')+(r.s||'-'),800,y+52,32);y+=92}
+  y+=40;T('단어 테스트',60,y,34,'#2b3550',J);y+=16;
+  if(!tests.length){T('이번 주 결과 없음',70,y+44,30,'#5f6b8a');y+=52}
+  for(const[d,x]of tests){const n=x.items.length,ok=x.items.filter(i=>i.ok).length,p=Math.round(ok/n*100);T(`${md(d)} ${W[wd(d)]}  ${ok} / ${n}  (${p}%) ${p>=90?'통과':'통과 못 함'}  틀린 단어: ${x.items.filter(i=>!i.ok).map(i=>i.w).join(', ').slice(0,40)||'없음'}`,70,y+44,28,p>=90?'#2b3550':'#e8476b');y+=52}
+  return new Promise(ok=>c.toBlob(b=>ok(new File([b],`주간현황_${t}.png`,{type:'image/png'})),'image/png'))}
+async function doSend(){$('sendN').textContent='카드를 만드는 중이에요…';try{const f=await statusCard();sendList.forEach(URL.revokeObjectURL);sendList=[URL.createObjectURL(f)];
+  $('sendV').innerHTML=`<img src="${sendList[0]}" alt="이번 주 현황 카드" style="width:100%;border-radius:12px;display:block;margin-bottom:10px">`;$('sendP').hidden=false;$('sendN').textContent='';const u=upU();$('upW').hidden=!u;if(u)$('upW').href=u+'&t='+encodeURIComponent('주간 현황');
+  $('sendOk').onclick=()=>{$('sendP').hidden=true;$('sendV').innerHTML=''}}catch(e){$('sendN').textContent='카드를 만들지 못했어요. 다시 해 주세요.'}}
+let sendList=[];
+$('sendC').onclick=()=>doSend();
+// 드라이브 바로 올리기 (선생님이 만든 구글 업로드 페이지 링크)
+const upOk=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\?k=[\w-]+$/.test(u||''),upU=()=>upOk(TD.upUrl)?TD.upUrl:upOk(data.upUrl)?data.upUrl:'';
+function upUI(){const u=upU();$('upL').hidden=$('upH').hidden=!u;if(u)$('upL').href=u;$('upBox').hidden=!RO;$('upI').value=u}
+$('upS').onclick=()=>{const v=$('upI').value.trim();if(v&&!upOk(v)){$('upN').textContent='링크 모양이 달라요. 배포 후 받은 …/exec 주소 끝에 ?k=비밀키 가 붙은 전체 링크를 넣어 주세요.';return}PB.setTeacher({upUrl:v||''}).then(()=>{TD.upUrl=v;upUI();$('upN').textContent=v?'저장했어요. 학생 폰 아카이브에 버튼이 생겼어요.':'링크를 지웠어요.'}).catch(()=>$('upN').textContent='저장하지 못했어요.')};
+upUI();sendUI();
+// 학습 달력
+const CM0=BEGIN.slice(0,7),CM1=END.slice(0,7);let cm=day.slice(0,7);
+const mAdd=(m,n)=>{let[y,mo]=m.split('-').map(Number);mo+=n;while(mo>12){mo-=12;y++}while(mo<1){mo+=12;y--}return y+'-'+p2(mo)};
+function cal(){const t=today(),f=cm+'-01',lead=wd(f),n=new Date(+cm.slice(0,4),+cm.slice(5),0).getDate();let c={h:0,m:0,c:0},h='';
+  $('calM').textContent=`${cm.slice(0,4)}년 ${+cm.slice(5)}월`;$('calP').disabled=cm<=CM0;$('calN').disabled=cm>=CM1;
+  for(let k=0;k<lead;k++)h+='<span></span>';
+  for(let k=1;k<=n;k++){const d=cm+'-'+p2(k),s=d<=t?score(d):null,ok=d>=BEGIN&&d<=END,fc=s!=null?face(s):'';if(fc)c[fc]++;
+    h+=`<button data-d="${d}" class="${s==null?'nd':''}${d===t?' today':''}" ${ok?'':'disabled'} aria-label="${+cm.slice(5)}월 ${k}일 ${s!=null?s+'%':'기록 없음'}">${data.rec[d]?.o?'<em></em>':''}${k}${s!=null?CAT(fc)+`<i>${s>=100?'자유':s+'%'}</i>`:''}</button>`}
+  $('calG').innerHTML=W.map(w=>`<span class="wh">${w}</span>`).join('')+h;
+  $('calL').innerHTML=[['h','90% 이상'],['m','51~89%'],['c','50% 이하']].map(([k,l])=>`<div>${CAT(k)}<b>${c[k]}일</b><span class="mute">${l}</span></div>`).join('')}
+$('calB').onclick=()=>{cm=day.slice(0,7);cal();$('cal').hidden=false;document.body.style.overflow='hidden';$('calX').focus()};
+const calClose=()=>{$('cal').hidden=true;document.body.style.overflow='';$('calB').focus()};
+$('calX').onclick=calClose;addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('cal').hidden)calClose()});
+$('calP').onclick=()=>{cm=mAdd(cm,-1);cal()};$('calN').onclick=()=>{cm=mAdd(cm,1);cal()};
+$('calG').onclick=e=>{const b=e.target.closest('[data-d]');if(b){calClose();go(b.dataset.d);scrollTo({top:0})}};
+// 배경 사진: 이 기기에만 저장 (백업 코드에는 넣지 않음)
+const BG='planner2027bg';
+function showBg(){let v='';try{v=localStorage.getItem(BG)||''}catch{}$('ban').hidden=!v;if(v)$('ban').src=v;else $('ban').removeAttribute('src');$('bgX').hidden=!v;$('bgL').textContent=v?'다른 사진으로 바꾸기':'배경 사진 고르기'}
+$('bgF').onchange=async()=>{const f=$('bgF').files[0];$('bgF').value='';if(!f)return;$('bgN').textContent='사진을 넣는 중이에요…';
+  try{const u=URL.createObjectURL(f),im=new Image();await new Promise((ok,no)=>{im.onload=ok;im.onerror=no;im.src=u});
+    let q=.85,mx=1400,out='';for(let k=0;k<5;k++){const sc=Math.min(1,mx/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);if(out.length<1500000)break;mx*=.75;q-=.08}
+    URL.revokeObjectURL(u);localStorage.setItem(BG,out);showBg();$('bgN').textContent='사진을 걸었어요.';scrollTo({top:0})}
+  catch{$('bgN').textContent='이 사진은 넣지 못했어요. 다른 사진을 골라 주세요.'}};
+$('bgX').onclick=()=>{try{localStorage.removeItem(BG)}catch{}showBg();$('bgN').textContent='사진을 뺐어요.'};
+showBg();
+// 백업
+const pipe=async(b,s)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
+$('bk').onclick=async()=>{let b=new TextEncoder().encode(JSON.stringify(data)),h='P0.';try{b=await pipe(b,new CompressionStream('deflate'));h='P1.'}catch{}let s='';for(const x of b)s+=String.fromCharCode(x);const c=h+btoa(s);try{await navigator.clipboard.writeText(c);$('bkN').textContent='복사했어요. 메모 앱에 붙여넣어 보관하세요.'}catch{$('bkT').value=c;$('bkT').select();$('bkN').textContent='자동 복사가 안 돼요. 위 코드를 길게 눌러 복사하세요.'}};
+let sure2=0;$('rs2').onclick=async()=>{try{const m=$('bkT').value.trim().match(/^P([01])\.([A-Za-z0-9+/=\s]+)$/);let b=Uint8Array.from(atob(m[2].replace(/\s/g,'')),c=>c.charCodeAt(0));if(m[1]==='1')b=await pipe(b,new DecompressionStream('deflate'));const v=JSON.parse(new TextDecoder().decode(b));if(!v.rec||!Object.entries(v.rec).every(([d,r])=>/^\d{4}-\d\d-\d\d$/.test(d)&&r.t&&r.p))throw 0;if(Date.now()-sure2>6000){sure2=Date.now();$('bkN').textContent='지금 기록을 백업 내용으로 바꿔요. 한 번 더 누르면 진행돼요.';return}sure2=0;data=v;keep();$('bkT').value='';$('bkN').textContent='되돌렸어요.';go(day)}catch{$('bkN').textContent='코드를 읽지 못했어요. 처음부터 끝까지 복사했는지 확인하세요.'}};
+// ───── 쪽지 (선생님 ↔ 학생). 선생님 메모는 날짜를 붙여 그날 플래너에도 보여 줌
+let mmTag='';const who=f=>f==='t'?'선생님':'학생',other=RO?'s':'t';
+const tm2=x=>{const d=new Date(x);return`${d.getMonth()+1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
+function badge(){const n=memos.filter(m=>m.from===other&&!m.read).length;$('mBadge').hidden=!n;$('mBadge').textContent=n>9?'9+':n}
+function mmRender(){$('mmL').innerHTML=memos.map(m=>`<li class="${m.from===PB.role?'me':''}">${m.day?`<b style="font-size:13px">📌 ${md(m.day)} 기록</b><br>`:''}${esc(m.text)}<small>${who(m.from)} · ${tm2(m.at)}${m.from===PB.role&&m.read?' · 읽음':''}</small></li>`).join('');
+  $('mmE').textContent=memos.length?'':'아직 쪽지가 없어요.';$('mmD').textContent=mmTag?`📌 ${md(mmTag)} 기록에 남기는 메모예요.`:'';
+  for(const m of memos)if(m.from===other&&!m.read){m.read=true;PB.markRead(m.id).catch(()=>{})}badge()}
+const mmOpen=tag=>{mmTag=tag||'';$('mm').hidden=false;document.body.style.overflow='hidden';mmRender();scrollMm();$('mmI').focus()};
+const scrollMm=()=>{$('mm').scrollTop=$('mm').scrollHeight};
+const mmClose=()=>{$('mm').hidden=true;document.body.style.overflow='';dMemoUI()};
+$('mB').onclick=()=>mmOpen('');$('mmX').onclick=mmClose;$('tMemo').onclick=()=>mmOpen(day);
+$('mmS').onclick=async()=>{const v=$('mmI').value.trim();if(!v)return;$('mmS').disabled=true;try{await PB.sendMemo(v,mmTag);PB.notify(other,`${who(PB.role)} 쪽지`,(mmTag?`[${md(mmTag)}] `:'')+v);$('mmI').value='';mmTag='';$('mmD').textContent=''}catch{$('mmD').textContent='보내지 못했어요. 인터넷을 확인해 주세요.'}$('mmS').disabled=false;scrollMm()};
+function dMemoUI(){const l=memos.filter(m=>m.day===day&&m.from==='t');$('dMemo').innerHTML=l.map(m=>`<div class="dmemo"><b>💌 선생님 메모</b> <span class="mute" style="color:inherit">${tm2(m.at)}</span><p>${esc(m.text)}</p></div>`).join('')}
+// ───── 서버와 실시간 연결
+let toastT=0;const toast=t=>{let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.className='toast';e.setAttribute('role','status');document.body.append(e)}e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,6000);e.onclick=()=>{e.hidden=true;if(/쪽지/.test(t))mmOpen('')}};
+const busy=()=>!!document.activeElement?.closest?.('.task,.tm,#mm,#wd');
+const redraw=()=>{if(busy()&&!RO){head();return}head();rows();times();if(!$('ar').hidden)arShow();if(!$('cal').hidden)cal()};
+PB.onData((d,at)=>{if(at)lastAt=at;
+  if(!d){if(!RO&&Object.keys(data.rec).length)keep();tbarUI();return}
+  if(RO){data=d;keep(true);redraw();return}
+  const r=d._at||0,l=data._at||0;if(r>l){data=d;keep(true);redraw()}else if(r<l)keep();else $('sync').textContent='✓ 서버에 저장됨'});
+PB.onTeacher(t=>{TD=t||{};upUI();redraw()});
+PB.onMemos(l=>{const before=memos.length;memos=l;badge();dMemoUI();if(!$('mm').hidden){mmRender();if(l.length>before)scrollMm()}});
+PB.onForeground(n=>toast(`${n.title||'알림'}: ${n.body||''}`));
+// 알림 켜기
+async function pushUI(){const st=PB.pushState(),ok=await PB.pushSupported(),have=localStorage.getItem('planner2027push');
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  $('pushB').hidden=!ok||st==='granted'&&!!have;
+  $('pushN').textContent=!ok?(standalone?'이 폰에서는 알림을 쓸 수 없어요.':'사파리 공유 버튼 → "홈 화면에 추가"로 설치한 뒤, 홈 화면 아이콘으로 열면 알림을 켤 수 있어요.'):st==='granted'&&have?'✓ 이 폰에서 알림을 받고 있어요.':st==='denied'?'알림이 꺼져 있어요. 설정 → 알림 → 학습 플래너에서 켜 주세요.':RO?'쪽지, 마감, 수정 요청이 오면 알려 드려요.':'선생님 쪽지와 마감 알림을 받을 수 있어요.'}
+$('pushB').onclick=async()=>{$('pushN').textContent='알림을 켜는 중이에요…';try{await PB.enablePush();PB.notify(PB.role,'알림 켜짐','이제 이 폰으로 알림이 와요.')}catch(e){console.warn(e)}pushUI()};
+pushUI();
+$('acct').textContent=`${RO?'선생님':'학생'} 계정 · ${PB.user?.email||''}`;
+$('outB').onclick=()=>PB.signOut().then(()=>{localStorage.removeItem(LK);location.reload()});
+setInterval(tbarUI,30000);
+$('rsBox').hidden=RO;rpUI();$('logo').innerHTML=CAT(0);keep(true);head();rows();times();document.fonts?.ready.then(()=>document.querySelectorAll('.task textarea').forEach(grow));
+setInterval(()=>{if(today()!==seen){const was=seen;seen=today();if(day===was&&!document.activeElement?.closest?.('.task,.tm'))go(seen);else head()}},20000);
+}
+// ───── 로그인 화면
+$('gCat').innerHTML='<svg viewBox="0 0 64 64"><path d="M12 26 9 7l17 10M52 26l3-19-17 10" fill="#fff" stroke="#9fb3d4" stroke-width="2.5" stroke-linejoin="round"/><path d="M14 22 12 12l8 5M50 22l2-10-8 5" fill="#ffc8d9"/><ellipse cx="32" cy="36" rx="23" ry="20" fill="#fff" stroke="#9fb3d4" stroke-width="2.5"/><path d="M19 34q4-5 8 0M37 34q4-5 8 0" fill="none" stroke="#2b3550" stroke-width="2.6" stroke-linecap="round"/><path d="M27 40q5 6 10 0z" fill="#ff8fa6" stroke="#2b3550" stroke-width="2" stroke-linejoin="round"/></svg>';
+let started=false;
+function boot(PB){PB.onAuth(r=>{
+  if(r===null){$('gate').hidden=false;$('appRoot').hidden=true;$('gF').hidden=false;$('gOut').hidden=true;$('gMsg').textContent='선생님이 만들어 준 아이디로 로그인하세요.';return}
+  if(r==='none'){$('gF').hidden=true;$('gOut').hidden=false;$('gMsg').textContent='이 계정은 이 플래너를 쓸 수 없어요. 선생님께 확인해 주세요.';return}
+  if(started)return;started=true;$('gate').hidden=true;$('appRoot').hidden=false;startPlanner(PB)})}
+$('gF').onsubmit=async e=>{e.preventDefault();$('gB').disabled=true;$('gN').textContent='로그인하는 중…';
+  try{await self.PB.signIn($('gE').value,$('gP').value);$('gN').textContent=''}catch(x){const c=x?.code||'';$('gN').textContent=/invalid|wrong|not-found|user/.test(c)?'아이디나 비밀번호가 맞지 않아요.':/too-many/.test(c)?'여러 번 틀려서 잠시 막혔어요. 조금 뒤 다시 해 주세요.':/network/.test(c)?'인터넷 연결을 확인해 주세요.':'로그인하지 못했어요. ('+c+')'}
+  $('gB').disabled=false};
+$('gOut').onclick=()=>self.PB.signOut();
+if(self.PB)boot(self.PB);else addEventListener('pb-ready',()=>boot(self.PB),{once:true});
+setTimeout(()=>{if(!self.PB)$('gMsg').textContent='앱을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.'},15000);
+</script>
+</body>
+</html>

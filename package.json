@@ -1,0 +1,7 @@
+{
+  "name": "planner2027",
+  "private": true,
+  "scripts": { "build": "./build.sh" },
+  "dependencies": { "firebase": "13.5.1" },
+  "devDependencies": { "esbuild": "*" }
+}
