@@ -114,6 +114,11 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weig
     <button class="go" id="close"></button><p class="mute" id="closeN" style="margin-top:8px"></p></section>
   <section><h2 id="pt"></h2><ul class="prep" id="prep"></ul></section>
   <section><h2>아웃 카운트</h2><p id="ot"></p><p class="mute" style="margin-top:6px">하루 평균 90% 이상이면 통과, 100%면 그날은 자유예요. 90% 아래로 마감되면 아웃 하나가 칠해져요. 마감을 누르지 않아도 다음 날 새벽 2시에 자동으로 마감되고, 그 뒤로는 선생님 허락이 있어야 고칠 수 있어요.</p><button id="again" hidden style="margin-top:12px">선생님과 이야기했어요, 다시 시작</button></section>
+  <section id="alS"><h2>⏰ 내 알림 시간</h2><p class="mute" id="alH">정한 시간에 폰으로 알림이 와요. 그날 공부를 마감했으면 알림은 오지 않아요.</p>
+    <ul class="wl" id="alL" style="margin-top:8px"></ul>
+    <div id="alAdd" style="display:grid;gap:8px;margin-top:10px"><div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px"><input id="alT" type="time" class="fld" aria-label="알림 시간" value="21:30"><select id="alD" class="fld" aria-label="요일"><option value="a">매일</option><option value="w">평일 (월~금)</option><option value="e">주말 (토·일)</option></select></div>
+      <input id="alM" class="fld" maxlength="60" list="alP" placeholder="알림 내용 (예: 오늘 달성률 입력하기)" aria-label="알림 내용"><datalist id="alP"><option value="오늘 달성률 입력할 시간이에요"><option value="기상 시간 적었나요?"><option value="취침 시간 적고 자요"><option value="단어 외우고 단어장에 적기"><option value="오늘 공부 마감하기"></datalist>
+      <button id="alA" class="go">알림 추가</button></div><p class="mute" id="alN" role="status" style="margin-top:6px"></p></section>
   <section><h2>꾸미기</h2><p class="mute">좋아하는 사진을 골라 맨 위에 걸어 보세요. 사진은 이 폰에만 저장되고 어디에도 올라가지 않아요.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><label class="pickimg"><input type="file" id="bgF" accept="image/*" hidden><span id="bgL">배경 사진 고르기</span></label><button id="bgX" hidden>사진 빼기</button></div><p class="mute" id="bgN" role="status" style="margin-top:6px"></p></section>
   <section id="rpS"><h2>월말 결산</h2><p class="mute" id="rpH"></p>
     <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px"><select id="rpM" aria-label="결산할 달" class="fld"></select><button id="rpB" class="go" style="width:auto">결산하기</button></div>
@@ -211,7 +216,7 @@ const MON=[...new Set(WK.map(w=>w.ym))];
 const RO=PB.role==='t',LK='planner2027app'+(RO?'t':'');
 let data={rec:{},reset:''},TD={},memos=[],saveT=0,lastAt=0;
 try{const v=JSON.parse(localStorage.getItem(LK));if(v&&v.rec)data=v}catch{}
-const meta=()=>{const t=today(),y=plus(t,-1);return{d:t,s:score(t),c:!!data.rec[t]?.c,y,ys:score(y),yc:closed(y)}};
+const meta=()=>{const t=today(),y=plus(t,-1);return{d:t,s:score(t),c:!!data.rec[t]?.c,y,ys:score(y),yc:closed(y),al:(data.alarms||[]).map(a=>({t:a.t,m:a.m,d:a.d}))}};
 const keep=(local)=>{try{localStorage.setItem(LK,JSON.stringify(data));$('store').hidden=true}catch{$('store').hidden=false}
   if(RO||local)return;data._at=Date.now();clearTimeout(saveT);$('sync').textContent='저장하는 중…';
   saveT=setTimeout(()=>PB.save(data,meta()).then(()=>{$('sync').textContent=navigator.onLine?'✓ 서버에 저장됨':'인터넷이 연결되면 서버에 저장돼요'}).catch(e=>{console.warn(e);$('sync').textContent='서버 저장 실패. 인터넷 연결을 확인해 주세요.'}),700)};
@@ -441,6 +446,16 @@ showBg();
 const pipe=async(b,s)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
 $('bk').onclick=async()=>{let b=new TextEncoder().encode(JSON.stringify(data)),h='P0.';try{b=await pipe(b,new CompressionStream('deflate'));h='P1.'}catch{}let s='';for(const x of b)s+=String.fromCharCode(x);const c=h+btoa(s);try{await navigator.clipboard.writeText(c);$('bkN').textContent='복사했어요. 메모 앱에 붙여넣어 보관하세요.'}catch{$('bkT').value=c;$('bkT').select();$('bkN').textContent='자동 복사가 안 돼요. 위 코드를 길게 눌러 복사하세요.'}};
 let sure2=0;$('rs2').onclick=async()=>{try{const m=$('bkT').value.trim().match(/^P([01])\.([A-Za-z0-9+/=\s]+)$/);let b=Uint8Array.from(atob(m[2].replace(/\s/g,'')),c=>c.charCodeAt(0));if(m[1]==='1')b=await pipe(b,new DecompressionStream('deflate'));const v=JSON.parse(new TextDecoder().decode(b));if(!v.rec||!Object.entries(v.rec).every(([d,r])=>/^\d{4}-\d\d-\d\d$/.test(d)&&r.t&&r.p))throw 0;if(Date.now()-sure2>6000){sure2=Date.now();$('bkN').textContent='지금 기록을 백업 내용으로 바꿔요. 한 번 더 누르면 진행돼요.';return}sure2=0;data=v;keep();$('bkT').value='';$('bkN').textContent='되돌렸어요.';go(day)}catch{$('bkN').textContent='코드를 읽지 못했어요. 처음부터 끝까지 복사했는지 확인하세요.'}};
+// ───── 학생이 정하는 알림 시간 (알림 스크립트가 meta.al 을 보고 보냄)
+const DAYN={a:'매일',w:'평일',e:'주말'};
+function alUI(){const l=(data.alarms||[]).slice().sort((a,b)=>a.t<b.t?-1:1);$('alAdd').hidden=RO;
+  $('alH').textContent=RO?'학생이 정한 알림 시간이에요. 학생 폰에서만 바꿀 수 있어요.':'정한 시간에 폰으로 알림이 와요. 그날 공부를 마감했으면 알림은 오지 않아요.'+(PB.pushState()==='granted'?'':' 먼저 맨 아래 앱 설정에서 알림 받기를 켜 주세요.');
+  $('alL').innerHTML=l.length?l.map(a=>`<li><b>${esc(a.t)}</b><span>${DAYN[a.d]||'매일'} · ${esc(a.m)}</span>${RO?'<span></span>':`<button data-al="${esc(a.i)}" aria-label="${esc(a.t)} 알림 지우기">지우기</button>`}</li>`).join(''):'<li style="grid-template-columns:1fr"><span class="mute">아직 정한 알림이 없어요.</span></li>'}
+$('alA').onclick=()=>{const t=$('alT').value,m=$('alM').value.trim()||'오늘 달성률 입력할 시간이에요',d=$('alD').value;if(!/^\d\d:\d\d$/.test(t)){$('alN').textContent='시간을 골라 주세요.';return}
+  const l=data.alarms??=[];if(l.length>=8){$('alN').textContent='알림은 8개까지 만들 수 있어요.';return}if(l.some(a=>a.t===t&&a.d===d)){$('alN').textContent='같은 시간 알림이 이미 있어요.';return}
+  l.push({i:'a'+Date.now().toString(36),t,m,d});keep();$('alM').value='';alUI();$('alN').textContent=`${t} 알림을 만들었어요.`};
+let alAt=0;$('alL').onclick=e=>{const i=e.target.dataset?.al;if(!i||RO)return;const b=e.target;if(b.textContent!=='한 번 더'||Date.now()-alAt>4000){alAt=Date.now();b.textContent='한 번 더';return}
+  data.alarms=(data.alarms||[]).filter(a=>a.i!==i);keep();alUI();$('alN').textContent='알림을 지웠어요.'};
 // ───── 쪽지 (선생님 ↔ 학생). 선생님 메모는 날짜를 붙여 그날 플래너에도 보여 줌
 let mmTag='';const who=f=>f==='t'?'선생님':'학생',other=RO?'s':'t';
 const tm2=x=>{const d=new Date(x);return`${d.getMonth()+1}/${d.getDate()} ${p2(d.getHours())}:${p2(d.getMinutes())}`};
@@ -457,7 +472,7 @@ function dMemoUI(){const l=memos.filter(m=>m.day===day&&m.from==='t');$('dMemo')
 // ───── 서버와 실시간 연결
 let toastT=0;const toast=t=>{let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.className='toast';e.setAttribute('role','status');document.body.append(e)}e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,6000);e.onclick=()=>{e.hidden=true;if(/쪽지/.test(t))mmOpen('')}};
 const busy=()=>!!document.activeElement?.closest?.('.task,.tm,#mm,#wd');
-const redraw=()=>{if(busy()&&!RO){head();return}head();rows();times();if(!$('ar').hidden)arShow();if(!$('cal').hidden)cal()};
+const redraw=()=>{alUI();if(busy()&&!RO){head();return}head();rows();times();if(!$('ar').hidden)arShow();if(!$('cal').hidden)cal()};
 PB.onData((d,at)=>{if(at)lastAt=at;
   if(!d){if(!RO&&Object.keys(data.rec).length)keep();tbarUI();return}
   if(RO){data=d;keep(true);redraw();return}
@@ -470,8 +485,8 @@ async function pushUI(){const st=PB.pushState(),ok=await PB.pushSupported(),have
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
   $('pushB').hidden=!ok||st==='granted'&&!!have;
   $('pushN').textContent=!ok?(standalone?'이 폰에서는 알림을 쓸 수 없어요.':'사파리 공유 버튼 → "홈 화면에 추가"로 설치한 뒤, 홈 화면 아이콘으로 열면 알림을 켤 수 있어요.'):st==='granted'&&have?'✓ 이 폰에서 알림을 받고 있어요.':st==='denied'?'알림이 꺼져 있어요. 설정 → 알림 → 학습 플래너에서 켜 주세요.':RO?'쪽지, 마감, 수정 요청이 오면 알려 드려요.':'선생님 쪽지와 마감 알림을 받을 수 있어요.'}
-$('pushB').onclick=async()=>{$('pushN').textContent='알림을 켜는 중이에요…';try{await PB.enablePush();PB.notify(PB.role,'알림 켜짐','이제 이 폰으로 알림이 와요.')}catch(e){console.warn(e)}pushUI()};
-pushUI();
+$('pushB').onclick=async()=>{$('pushN').textContent='알림을 켜는 중이에요…';try{await PB.enablePush();PB.notify(PB.role,'알림 켜짐','이제 이 폰으로 알림이 와요.')}catch(e){console.warn(e)}pushUI();alUI()};
+pushUI();alUI();
 $('acct').textContent=`${RO?'선생님':'학생'} 계정 · ${PB.user?.email||''}`;
 $('outB').onclick=()=>PB.signOut().then(()=>{localStorage.removeItem(LK);location.reload()});
 setInterval(tbarUI,30000);
