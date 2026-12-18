@@ -127,7 +127,7 @@ summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weig
     <h3 style="margin:14px 0 6px;font-size:16px">알림</h3><button id="pushB" class="go">🔔 이 폰에서 알림 받기</button><p class="mute" id="pushN" role="status" style="margin-top:6px"></p>
     <div id="upBox"><h3 style="margin:18px 0 6px;font-size:16px">드라이브 업로드 링크</h3><div style="display:flex;gap:8px"><input id="upI" class="fld" type="url" autocomplete="off" placeholder="https://script.google.com/…/exec?k=…" aria-label="드라이브 업로드 링크" style="flex:1"><button id="upS">저장</button></div><p class="mute" id="upN" role="status" style="margin-top:4px">여기 넣으면 학생 폰 아카이브에 사진 올리기 버튼이 바로 생겨요.</p></div>
     <h3 style="margin:18px 0 6px;font-size:16px">계정</h3><p class="mute" id="acct"></p><button id="outB" style="margin-top:8px">로그아웃</button></details></section>
-  <section><details><summary>기록 백업하기</summary><p class="mute">기록은 선생님 서버에 자동으로 저장돼요. 그래도 한 달에 한 번 코드를 복사해 메모 앱에 보관해 두면 안심이에요.</p><button id="bk" style="margin:10px 0">백업 코드 복사</button><div id="rsBox"><textarea id="bkT" rows="3" aria-label="백업 코드" placeholder="예전 플래너의 백업 코드를 여기에 붙여넣으면 기록을 옮겨 와요"></textarea><button id="rs2" style="margin-top:8px">이 코드로 되돌리기</button></div><p class="mute" id="bkN" role="status" style="margin-top:6px"></p></details></section>
+  <section id="bkS"><details><summary id="bkH">기록 백업하기</summary><p class="mute" id="bkP"></p><button id="bk" style="margin:10px 0">백업 코드 복사</button><div id="rsBox"><textarea id="bkT" rows="3" aria-label="백업 코드" placeholder="예전 플래너의 백업 코드를 여기에 붙여넣으면 기록을 옮겨 와요"></textarea><button id="rs2" style="margin-top:8px">이 코드로 되돌리기</button></div><p class="mute" id="bkN" role="status" style="margin-top:6px"></p></details></section>
   <button class="go" id="arB" style="margin-top:16px;min-height:56px;font-size:18px;font-family:Jua,sans-serif;font-weight:400">📚 아카이브</button>
 </main>
 <style>
@@ -445,7 +445,10 @@ showBg();
 // 백업
 const pipe=async(b,s)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(s)).arrayBuffer());
 $('bk').onclick=async()=>{let b=new TextEncoder().encode(JSON.stringify(data)),h='P0.';try{b=await pipe(b,new CompressionStream('deflate'));h='P1.'}catch{}let s='';for(const x of b)s+=String.fromCharCode(x);const c=h+btoa(s);try{await navigator.clipboard.writeText(c);$('bkN').textContent='복사했어요. 메모 앱에 붙여넣어 보관하세요.'}catch{$('bkT').value=c;$('bkT').select();$('bkN').textContent='자동 복사가 안 돼요. 위 코드를 길게 눌러 복사하세요.'}};
-let sure2=0;$('rs2').onclick=async()=>{try{const m=$('bkT').value.trim().match(/^P([01])\.([A-Za-z0-9+/=\s]+)$/);let b=Uint8Array.from(atob(m[2].replace(/\s/g,'')),c=>c.charCodeAt(0));if(m[1]==='1')b=await pipe(b,new DecompressionStream('deflate'));const v=JSON.parse(new TextDecoder().decode(b));if(!v.rec||!Object.entries(v.rec).every(([d,r])=>/^\d{4}-\d\d-\d\d$/.test(d)&&r.t&&r.p))throw 0;if(Date.now()-sure2>6000){sure2=Date.now();$('bkN').textContent='지금 기록을 백업 내용으로 바꿔요. 한 번 더 누르면 진행돼요.';return}sure2=0;data=v;keep();$('bkT').value='';$('bkN').textContent='되돌렸어요.';go(day)}catch{$('bkN').textContent='코드를 읽지 못했어요. 처음부터 끝까지 복사했는지 확인하세요.'}};
+let sure2=0;$('rs2').onclick=async()=>{try{const m=$('bkT').value.trim().match(/^P([01])\.([A-Za-z0-9+/=\s]+)$/);let b=Uint8Array.from(atob(m[2].replace(/\s/g,'')),c=>c.charCodeAt(0));if(m[1]==='1')b=await pipe(b,new DecompressionStream('deflate'));const v=JSON.parse(new TextDecoder().decode(b));if(!v.rec||!Object.entries(v.rec).every(([d,r])=>/^\d{4}-\d\d-\d\d$/.test(d)&&r.t&&r.p))throw 0;if(Date.now()-sure2>6000){sure2=Date.now();$('bkN').textContent='지금 기록을 백업 내용으로 바꿔요. 한 번 더 누르면 진행돼요.';return}sure2=0;v.alarms??=data.alarms;v._at=Date.now();if(RO){data=v;await PB.save(data,meta());keep(true);PB.notify('s','기록 되돌림','선생님이 백업으로 기록을 되돌렸어요.')}else{v.moved=1;data=v;keep()}$('bkT').value='';$('bkN').textContent=RO?'되돌렸어요. 학생 폰에도 바로 반영돼요.':'기록을 옮겼어요! 이 메뉴는 이제 선생님 폰에만 있어요.';go(day);bkUI()}catch(e){$('bkN').textContent=e?.code?'저장하지 못했어요. 인터넷을 확인해 주세요.':'코드를 읽지 못했어요. 처음부터 끝까지 복사했는지 확인하세요.'}};
+// 백업 메뉴: 선생님은 항상, 학생은 예전 플래너 기록을 옮기기 전까지만
+function bkUI(){$('bkS').hidden=!RO;$('bk').hidden=!RO;$('bkH').textContent=RO?'기록 백업하기':'예전 플래너 기록 옮기기';
+  $('bkP').textContent=RO?'기록은 서버에 자동 저장돼요. 한 달에 한 번 백업 코드를 복사해 메모 앱에 보관해 두세요. 문제가 생기면 보관한 코드로 되돌릴 수 있어요.':'예전 플래너의 "백업 코드 복사"로 받은 코드를 붙여넣고 되돌리기를 두 번 누르세요. 한 번 옮기면 이 메뉴는 사라져요.'}
 // ───── 학생이 정하는 알림 시간 (알림 스크립트가 meta.al 을 보고 보냄)
 const DAYN={a:'매일',w:'평일',e:'주말'};
 function alUI(){const l=(data.alarms||[]).slice().sort((a,b)=>a.t<b.t?-1:1);$('alAdd').hidden=RO;
@@ -472,7 +475,7 @@ function dMemoUI(){const l=memos.filter(m=>m.day===day&&m.from==='t');$('dMemo')
 // ───── 서버와 실시간 연결
 let toastT=0;const toast=t=>{let e=$('toast');if(!e){e=document.createElement('div');e.id='toast';e.className='toast';e.setAttribute('role','status');document.body.append(e)}e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,6000);e.onclick=()=>{e.hidden=true;if(/쪽지/.test(t))mmOpen('')}};
 const busy=()=>!!document.activeElement?.closest?.('.task,.tm,#mm,#wd');
-const redraw=()=>{alUI();if(busy()&&!RO){head();return}head();rows();times();if(!$('ar').hidden)arShow();if(!$('cal').hidden)cal()};
+const redraw=()=>{alUI();bkUI();if(busy()&&!RO){head();return}head();rows();times();if(!$('ar').hidden)arShow();if(!$('cal').hidden)cal()};
 PB.onData((d,at)=>{if(at)lastAt=at;
   if(!d){if(!RO&&Object.keys(data.rec).length)keep();tbarUI();return}
   if(RO){data=d;keep(true);redraw();return}
@@ -490,7 +493,7 @@ pushUI();alUI();
 $('acct').textContent=`${RO?'선생님':'학생'} 계정 · ${PB.user?.email||''}`;
 $('outB').onclick=()=>PB.signOut().then(()=>{localStorage.removeItem(LK);location.reload()});
 setInterval(tbarUI,30000);
-$('rsBox').hidden=RO;rpUI();$('logo').innerHTML=CAT(0);keep(true);head();rows();times();document.fonts?.ready.then(()=>document.querySelectorAll('.task textarea').forEach(grow));
+bkUI();rpUI();$('logo').innerHTML=CAT(0);keep(true);head();rows();times();document.fonts?.ready.then(()=>document.querySelectorAll('.task textarea').forEach(grow));
 setInterval(()=>{if(today()!==seen){const was=seen;seen=today();if(day===was&&!document.activeElement?.closest?.('.task,.tm'))go(seen);else head()}},20000);
 }
 // ───── 로그인 화면
